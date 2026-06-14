@@ -105,13 +105,13 @@ If all are true headings, respond with: NONE`;
 
   try {
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-5",
       messages: [
         { role: "system", content: "You are an expert in Biblical text structure and formatting. Analyze heading detection accuracy." },
         { role: "user", content: prompt }
       ],
-      temperature: 0.3,
-      max_tokens: 500,
+      max_completion_tokens: 1500,
+      reasoning_effort: "minimal",
     });
 
     const response = completion.choices[0]?.message?.content?.trim() || "";

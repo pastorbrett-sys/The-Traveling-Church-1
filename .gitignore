@@ -7,6 +7,7 @@ vite.config.ts.*
 
 # Ignore future chat screenshots (timestamp pattern)
 attached_assets/image_*.png
+attached_assets/IMG_*.png
 
 # Ignore Firebase/Google service account keys (secrets)
 attached_assets/*firebase*.json

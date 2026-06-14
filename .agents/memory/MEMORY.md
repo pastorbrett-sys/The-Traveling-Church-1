@@ -1,0 +1,1 @@
+- [GPT-5 model params on Replit AI integration](openai-gpt5-params.md) — drop `temperature`, use `max_completion_tokens`, add `reasoning_effort: "minimal"` or short calls return empty.

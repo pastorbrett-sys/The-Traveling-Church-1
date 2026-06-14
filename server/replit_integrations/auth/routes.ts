@@ -126,9 +126,10 @@ export function registerAuthRoutes(app: Express): void {
         return res.status(400).json({ message: "Text is required (max 200 chars)" });
       }
       const completion = await openaiClient.chat.completions.create({
-        model: "gpt-4o-mini",
+        model: "gpt-5-mini",
         response_format: { type: "json_object" },
-        max_completion_tokens: 200,
+        max_completion_tokens: 400,
+        reasoning_effort: "minimal",
         messages: [
           {
             role: "system",

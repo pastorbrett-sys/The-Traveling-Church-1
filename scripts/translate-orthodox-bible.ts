@@ -34,7 +34,7 @@ async function translateText(amharicText: string): Promise<string> {
   
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       messages: [
         {
           role: "system",
@@ -45,8 +45,8 @@ async function translateText(amharicText: string): Promise<string> {
           content: amharicText
         }
       ],
-      temperature: 0.3,
-      max_tokens: 2000
+      max_completion_tokens: 4000,
+      reasoning_effort: "minimal"
     });
     
     return response.choices[0]?.message?.content?.trim() || amharicText;
@@ -61,7 +61,7 @@ async function translateBatch(texts: string[]): Promise<string[]> {
   
   try {
     const response = await openai.chat.completions.create({
-      model: "gpt-4o-mini",
+      model: "gpt-5-mini",
       messages: [
         {
           role: "system",
@@ -72,8 +72,8 @@ async function translateBatch(texts: string[]): Promise<string[]> {
           content: batchText
         }
       ],
-      temperature: 0.3,
-      max_tokens: 4000
+      max_completion_tokens: 8000,
+      reasoning_effort: "minimal"
     });
     
     const result = response.choices[0]?.message?.content?.trim() || "";
