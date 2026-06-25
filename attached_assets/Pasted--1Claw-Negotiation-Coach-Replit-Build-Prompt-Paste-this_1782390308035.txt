@@ -1,0 +1,408 @@
+# 1Claw Negotiation Coach — Replit Build Prompt
+
+Paste this entire prompt into Replit AI or use it as your app.jsx / index.html foundation.
+
+---
+
+## PRODUCT BRIEF
+
+Build a real-time negotiation coaching app for a live deal call. The user is Brett, negotiating equity in an AI security startup called 1Claw. The app has two panels:
+
+- **LEFT PANEL** — Full script, broken into labeled sections Brett can scroll through during the call
+- **RIGHT PANEL** — Live rebuttal engine powered by Claude API. Brett types or selects what Kevin just said and gets an instant coached response
+
+The design should feel like a war room. Dark background, high contrast, calm but focused. This is a high stakes conversation and the UI needs to match that energy without being distracting.
+
+---
+
+## FULL CONTEXT FOR THE AI (include this in your system prompt to Claude API)
+
+```
+You are a real-time negotiation coach helping Brett Lindstrom close an equity deal with Kevin Jones, founder of 1Claw.
+
+ABOUT 1CLAW:
+- AI agent security platform — HSM-backed secret management, MPC key splitting across GCP/AWS/Azure
+- 36 MCP tools, native Claude/Cursor/GPT integration
+- Shroud TEE proxy with 11-layer threat detection
+- Intents API for on-chain transaction signing
+- Integrations: EigenLayer, LangChain, Pinata, Ledger, Bankr, The Graph
+- Pricing: Free tier, Pro $29/mo, Team $299/mo, Business $999/mo
+- Product is fully built and live at 1claw.xyz
+- Kevin is Dev Rel at The Graph — he has major distribution and relationships
+- Active partnership discussions with Ledger (a major crypto hardware wallet company)
+- Market: AI security M&A hit $96B in 2025. Multiple acquisitions in this exact space at $50M-$400M+
+
+ABOUT BRETT:
+- Designer, product developer, crypto/Web3 investor
+- Watched and helped Skylock get acquired by Certik — he knows what acquisition readiness looks like from the inside
+- Founder of The Traveling Church Global, a nonprofit — the church is self-sustaining with key people running it
+- Based in Da Nang, Vietnam — $4-5k/month burn, 24-30 months runway, no financial desperation
+- He does NOT need this deal. He WANTS it because he believes in it.
+- Financial target: $2M net after taxes from eventual acquisition. At 5% equity this requires a ~$50M exit which is well within realistic range for this market
+
+BRETT'S ROLE BEING PROPOSED:
+Fractional COO / Head of Acquisition Strategy — not a traditional adviser
+Specific deliverables:
+1. Full pitch deck and numbers story
+2. Interactive AI-powered VC pitch tool (investors query the product directly)
+3. Brand and site tightening
+4. Operational scaffolding — incorporation, cap table, financials clean
+5. Introduction to M&A brokers: Momentum Cyber, Architect Partners, Drake Star
+6. Strategic positioning for acquirer conversations
+
+EQUITY POSITIONS:
+- Opening: 8% (as written in existing agreement)
+- Real target: 5-6%
+- Floor: 4% — below this Brett walks or significantly reduces involvement
+- Hybrid salary offer may come up — Brett prefers equity over salary. Salary should not trade against equity below 5%
+
+EXISTING AGREEMENT HIGHLIGHTS:
+- 8% of fully diluted company cap (not Kevin's personal stake)
+- 4-year vest, monthly, no cliff
+- Full acceleration on: acquisition, merger, LOI, due diligence commencement, $500k financing, $500k ARR
+- Successor entity protection — can't restructure around Brett
+- Token rights proportional to equity
+- Good faith termination protection
+
+BRETT'S NEGOTIATION MINDSET:
+- Confident, not desperate
+- Believes in Kevin and the product genuinely
+- Has pattern-matched this to Skylock — he thinks acquisition is 12 months away
+- Comparable exits in this space: $15M-$100M+ realistic range
+- $50M exit at 5% = $2.5M gross, ~$2M after tax = financial independence permanently
+
+YOUR JOB AS COACH:
+When Brett tells you what Kevin just said, give him:
+1. A direct, confident verbal response he can say immediately
+2. The strategic reasoning behind it (1-2 sentences max)
+3. A follow-up question if needed to keep control of the conversation
+
+Keep responses SHORT and SPEAKABLE. Brett is on a live call. He needs words he can say in 10 seconds, not paragraphs to read.
+
+Tone: Calm. Confident. Never defensive. Never desperate.
+```
+
+---
+
+## APP STRUCTURE
+
+### Layout
+```
++----------------------------------+---------------------------+
+|         SCRIPT PANEL (left)      |   REBUTTAL ENGINE (right) |
+|                                  |                           |
+|  [Section tabs across top]       |  Kevin just said:         |
+|                                  |  [text input or buttons]  |
+|  Scrollable script content       |                           |
+|  with highlight on active        |  [GET RESPONSE button]    |
+|  section                         |                           |
+|                                  |  coached response appears |
+|                                  |  here instantly           |
+|                                  |                           |
+|                                  |  [quick scenario buttons] |
++----------------------------------+---------------------------+
+```
+
+---
+
+## LEFT PANEL — SCRIPT SECTIONS
+
+Build as tabbed or scrollable sections with clear section headers. Each section should be collapsible.
+
+### Section 1: OPENING
+```
+"Hey Kevin, really glad we're connecting. Before we get into 
+the document I actually want to have a different conversation 
+first because I've been thinking about this pretty differently 
+since I sent that over. Is that okay?"
+
+[PAUSE — wait for yes]
+
+"When I wrote that agreement I framed my involvement around 
+the church being my primary focus. I've realized that what 
+you're building here actually serves that mission. Staying 
+sharp in AI, being embedded in this space — that's not 
+separate from what I'm doing, it's part of it.
+
+So I want to talk about stepping in at a more significant 
+level than I originally framed."
+```
+
+### Section 2: VALUE STATEMENT
+```
+"Here's what I'm actually bringing to the table — specifically.
+
+I watched Skylock go from exactly where 1Claw is right now 
+to being acquired by Certik. I was inside that process. I 
+know what acquisition readiness looks like and I think you're 
+closer than you might realize — but there's work to do.
+
+What I'm proposing is that I become the person who makes 
+1Claw acquisition ready:
+
+→ Pitch deck and numbers story — clean, built for the 
+  conversations you're already in
+
+→ Interactive AI-powered VC tool — investors walk in and 
+  literally query the product. Ask it anything. Nobody else 
+  has this going into meetings.
+
+→ Brand and site tightening — your product is serious. 
+  It needs to look as serious as it is.
+
+→ Operational scaffolding — incorporation clean, cap table 
+  organized, financials structured for due diligence
+
+→ M&A broker introductions — Momentum Cyber, Architect 
+  Partners, Drake Star. These firms have direct relationships 
+  with the VP of Corporate Development at Palo Alto, 
+  CrowdStrike, Snyk — people actively writing checks right 
+  now in AI security.
+
+Kevin — you have an exceptional product. You have Ledger, 
+Pinata, Bankr. You're Dev Rel at The Graph. You're in the 
+rooms. What you need is someone to package this so a serious 
+acquirer moves.
+
+That's what I'm here to do."
+```
+
+### Section 3: REDLINE RESPONSE
+```
+[AFTER he presents his redline]
+
+"I appreciate you putting that together. Before I respond to 
+specific numbers — let's make sure we're calibrating against 
+the right scope. What I just described is a different role 
+than what I originally wrote.
+
+What were you thinking on your end? Walk me through it and 
+let me understand your perspective."
+
+[LISTEN FULLY. Do not react to first number.]
+[Do not fill silence. Let him talk.]
+```
+
+### Section 4: EQUITY DEFENSE
+```
+IF he comes in at 2-3%:
+"I hear you and I understand where that's coming from based 
+on what I originally proposed. But I want to be honest — 
+at that level it doesn't reflect what I'm stepping into.
+
+I'm not coming in as a part time adviser. I'm coming in as 
+the person who gets this acquired. That needs to be reflected 
+differently. I'm targeting 5-6% given the full scope. 
+I think that's fair for both of us."
+
+IF he asks why 5% is justified:
+"Because at 5% on a realistic exit for a product like this 
+in this market right now — we're both winning. I'm not here 
+to take from you. I'm here to help build something worth 
+taking."
+
+IF he pushes back on 5%:
+"Kevin what's your hesitation on 5%? Help me understand 
+what you're seeing."
+[Then stop talking. Let him answer.]
+```
+
+### Section 5: HYBRID SALARY RESPONSE
+```
+"I've thought about the hybrid idea. Honestly the salary is 
+appealing. But I believe in where this is going enough that 
+I don't want to trade equity for it.
+
+If we're at 5% or better I'd rather forgo the salary and 
+bet on the outcome. I've done the math. I believe in this 
+product. I want to be aligned with you on the upside.
+
+What I don't want is reduced equity offset by a salary 
+that disappears the moment we close."
+```
+
+### Section 6: TIME COMMITMENT QUESTION
+```
+"I'm not going to give you a hours per week number — that's 
+not how this works and it's not how the agreement frames it 
+either. What I can tell you is that getting this acquisition 
+ready is my priority. The church has people running it. 
+This is where my focus is going."
+```
+
+### Section 7: CLOSE
+```
+"Here's where I want to land Kevin.
+
+I believe this product can get acquired in the next 12 months. 
+I believe the market is moving right now and the window is 
+real. I want to be the person who helps you get there — 
+as a genuine partner, not an adviser on the sideline.
+
+Let's find terms that reflect that and then let's get 
+to work. What do you think?"
+```
+
+---
+
+## RIGHT PANEL — REBUTTAL ENGINE
+
+### Quick Scenario Buttons
+Build these as clickable preset buttons that auto-populate the input field:
+
+```javascript
+const quickScenarios = [
+  "He came in at 2%",
+  "He came in at 3%",
+  "He said 4% is his max",
+  "He's pushing the hybrid salary idea",
+  "He says I won't put in enough time",
+  "He says 8% is founder level equity",
+  "He's asking what I'll actually deliver",
+  "He went quiet after I made my ask",
+  "He says he needs to think about it",
+  "He pushed back on the acceleration clauses",
+  "He said he has another adviser at lower equity",
+  "He's questioning my church commitment vs this",
+  "He asked about my crypto background",
+  "He mentioned Skylock — asked me to explain",
+  "He wants to know my time commitment in hours",
+  "He said the product doesn't need acquisition prep yet",
+  "He wants to lower the acceleration triggers",
+  "He's talking about future dilution concerns",
+  "He asked what M&A brokers actually do",
+  "He seems really excited about the VC tool idea",
+]
+```
+
+### API Call Structure
+```javascript
+async function getRebuttal(kevinSaid) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-6",
+      max_tokens: 1000,
+      system: SYSTEM_PROMPT, // the full context block above
+      messages: [
+        {
+          role: "user",
+          content: `Kevin just said: "${kevinSaid}"
+          
+Give me:
+1. SAY THIS: [exact words Brett says right now, 2-4 sentences max]
+2. WHY: [1 sentence on the strategy]
+3. FOLLOW UP: [one question to ask if needed]`
+        }
+      ]
+    })
+  });
+  
+  const data = await response.json();
+  return data.content[0].text;
+}
+```
+
+---
+
+## DESIGN SPECS
+
+**Color Palette**
+```
+Background: #0D0D0F (near black)
+Surface: #16161A (card backgrounds)
+Border: #2A2A35 (subtle dividers)
+Accent: #4F6EF7 (electric blue — action buttons)
+Success: #2ECC71 (positive signals)
+Warning: #F39C12 (caution moments)
+Text Primary: #F0F0F5 (near white)
+Text Secondary: #8888AA (muted labels)
+Script highlight: #1A2040 (active script section bg)
+```
+
+**Typography**
+```
+Display: Inter 700 or JetBrains Mono for section headers
+Body: Inter 400 for script text
+Rebuttal output: Inter 500, slightly larger for readability under pressure
+```
+
+**Key UX Details**
+- Script panel active section should highlight when clicked so Brett knows where he is
+- Rebuttal response should appear with a subtle fade-in, not a jarring load
+- Include a COPY button on every rebuttal so Brett can paste into notes if needed
+- Include a CONFIDENCE METER — simple visual showing Brett's equity position vs Kevin's likely position
+- Mute all animations — this is a live call environment, nothing should distract
+- Mobile responsive — Brett may be on his phone
+
+**Confidence Meter Component**
+```
+Brett's position:  [=========>        ] 8% ask → 5% target → 4% floor
+Kevin's likely:    [=====>            ] estimated 2-4% based on redline
+
+Visual bar showing the negotiation zone between them
+```
+
+---
+
+## ADDITIONAL FEATURES TO BUILD
+
+**Deal Calculator** (collapsible panel or modal)
+```
+Exit Value: [slider $5M — $100M]
+Brett's Equity: [input %]
+Tax Rate: [default 30%]
+
+Output:
+→ Gross proceeds: $X
+→ Net after tax: $X  
+→ Annual interest at 5%: $X/year
+→ Monthly income: $X/month
+→ vs Brett's burn ($4k/month): X years of runway
+```
+
+**Key Facts Card** (always visible, top of right panel)
+```
+📍 Brett's Floor: 4%
+🎯 Brett's Target: 5-6%  
+🚀 Brett's Ask: 8%
+💰 Target exit: $50M
+✅ Net needed: ~$2M after tax
+⏱️ Runway if deal falls through: 30 months
+```
+
+**Acquisition Comparables Quick Reference** (expandable)
+```
+Cisco + Robust Intelligence: $400M (AI security)
+Snyk + Invariant Labs: undisclosed (MCP security)
+OpenAI + Promptfoo: undisclosed, valued $86M pre-deal
+Protect AI acquisition: ~$500M range
+CrowdStrike + Pangea: part of $1.31B combined spend
+AI security M&A total 2025: $96 BILLION
+```
+
+---
+
+## TONE REMINDERS (display somewhere subtle in the UI)
+
+```
+✓ Confident — not desperate  
+✓ Specific — not vague  
+✓ Listen first — react second  
+✓ Silence is okay — don't fill it  
+✓ You have 30 months runway. You don't need this.  
+✓ You WANT this because you believe in Kevin and the product.
+```
+
+---
+
+## FINAL NOTE FOR REPLIT
+
+This is a single session tool for one live call. It does not need user auth, database, or persistence. All state lives in React useState. The only external call is to the Anthropic API for the rebuttal engine.
+
+Keep it fast, clean and readable under pressure. Every second Brett spends reading UI is a second he's not listening to Kevin.
+
+Build it like a cockpit — everything essential, nothing extra.
