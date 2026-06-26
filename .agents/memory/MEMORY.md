@@ -1,1 +1,2 @@
 - [GPT-5 model params on Replit AI integration](openai-gpt5-params.md) — drop `temperature`, use `max_completion_tokens`, add `reasoning_effort: "minimal"` or short calls return empty.
+- [Firebase authorized domains](firebase-authorized-domains.md) — new web domains must be added to Firebase authorized domains or Google/Apple OAuth breaks there (no server logs; email/native still work).
