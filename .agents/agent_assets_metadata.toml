@@ -18,3 +18,27 @@ id = "F86LO3WLUPNPg2fsscthO"
 uri = "file://attached_assets/Sea Scroll Logo White.svg"
 type = "image"
 title = "Sea Scroll Logo (white) — used on shared verse images"
+
+[[outputs]]
+id = "yJ3c4s9D4aLbakuCNK8Yi"
+uri = "file://docs/investor/Sea-Scroll-Executive-Summary.pdf"
+type = "pdf"
+title = "Executive Summary"
+
+[[outputs]]
+id = "HKG9_4kyKypWRom5ysCVq"
+uri = "file://docs/investor/Sea-Scroll-Financial-Projections.pdf"
+type = "pdf"
+title = "Financial Projections"
+
+[[outputs]]
+id = "I9fLBOEzd006JYadORcDv"
+uri = "file://docs/investor/Sea-Scroll-Term-Sheet.pdf"
+type = "pdf"
+title = "Term Sheet (Draft)"
+
+[[outputs]]
+id = "OnQygi05YBe37EzsaZL5F"
+uri = "file://docs/investor/Sea-Scroll-Pending-Litigation.pdf"
+type = "pdf"
+title = "Pending Litigation Statement"
