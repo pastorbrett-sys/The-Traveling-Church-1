@@ -47,22 +47,22 @@ title = "Pending Litigation Statement"
 id = "dkqOca_Sxq-zdO10jE_yI"
 uri = "file://docs/investor/Secret-Bible-Executive-Summary.pdf"
 type = "pdf"
-title = "Executive Summary"
+title = "Secret Bible — Executive Summary"
 
 [[outputs]]
 id = "6QPb6pAVjQ1JAQu3f-kZn"
 uri = "file://docs/investor/Secret-Bible-Financial-Projections.pdf"
 type = "pdf"
-title = "Financial Projections"
+title = "Secret Bible — Financial Projections"
 
 [[outputs]]
 id = "krmH_BRyxAFRsFZekaShk"
 uri = "file://docs/investor/Secret-Bible-Term-Sheet.pdf"
 type = "pdf"
-title = "Term Sheet (Draft)"
+title = "Secret Bible — Term Sheet (Draft)"
 
 [[outputs]]
 id = "DzCkxtnvYmeQx0uBY8fEV"
 uri = "file://docs/investor/Secret-Bible-Pending-Litigation.pdf"
 type = "pdf"
-title = "Pending Litigation Statement"
+title = "Secret Bible — Pending Litigation"
