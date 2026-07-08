@@ -1,4 +1,4 @@
-# Sea Scroll — Statement on Pending Litigation
+# Secret Bible — Statement on Pending Litigation
 
 *Prepared July 2026*
 
@@ -6,7 +6,7 @@
 
 To whom it may concern:
 
-As of the date of this statement, the Company (Sea Scroll / The Traveling Church) confirms the following:
+As of the date of this statement, the Company (Secret Bible / The Traveling Church) confirms the following:
 
 1. **No pending litigation.** The Company is not a party to any pending lawsuit, arbitration, or other legal proceeding, whether as plaintiff or defendant, in any jurisdiction.
 

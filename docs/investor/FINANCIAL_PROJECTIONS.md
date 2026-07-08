@@ -1,4 +1,4 @@
-# Sea Scroll — Financial Projections
+# Secret Bible — Financial Projections
 
 *Prepared July 2026 · All figures USD*
 

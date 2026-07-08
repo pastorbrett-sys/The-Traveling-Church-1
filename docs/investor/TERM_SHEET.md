@@ -1,4 +1,4 @@
-# Sea Scroll — Term Sheet (Draft)
+# Secret Bible — Term Sheet (Draft)
 
 **SAFE (Simple Agreement for Future Equity) — Pre-Seed Round**
 
@@ -10,7 +10,7 @@
 
 | Term | Detail |
 |------|--------|
-| **Company** | [Legal entity name] d/b/a Sea Scroll (The Traveling Church) |
+| **Company** | [Legal entity name] d/b/a Secret Bible (The Traveling Church) |
 | **Security** | SAFE (Y Combinator post-money standard form) |
 | **Amount raising** | $[250,000] total round |
 | **Valuation cap** | $[2,500,000] post-money |

@@ -5,10 +5,10 @@ import path from "path";
 
 const DIR = "docs/investor";
 const files = [
-  ["EXECUTIVE_SUMMARY.md", "Sea-Scroll-Executive-Summary.pdf"],
-  ["FINANCIAL_PROJECTIONS.md", "Sea-Scroll-Financial-Projections.pdf"],
-  ["TERM_SHEET.md", "Sea-Scroll-Term-Sheet.pdf"],
-  ["PENDING_LITIGATION.md", "Sea-Scroll-Pending-Litigation.pdf"],
+  ["EXECUTIVE_SUMMARY.md", "Secret-Bible-Executive-Summary.pdf"],
+  ["FINANCIAL_PROJECTIONS.md", "Secret-Bible-Financial-Projections.pdf"],
+  ["TERM_SHEET.md", "Secret-Bible-Term-Sheet.pdf"],
+  ["PENDING_LITIGATION.md", "Secret-Bible-Pending-Litigation.pdf"],
 ];
 
 const M = 54; // margin

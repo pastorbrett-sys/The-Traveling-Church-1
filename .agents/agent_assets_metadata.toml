@@ -42,3 +42,27 @@ id = "OnQygi05YBe37EzsaZL5F"
 uri = "file://docs/investor/Sea-Scroll-Pending-Litigation.pdf"
 type = "pdf"
 title = "Pending Litigation Statement"
+
+[[outputs]]
+id = "dkqOca_Sxq-zdO10jE_yI"
+uri = "file://docs/investor/Secret-Bible-Executive-Summary.pdf"
+type = "pdf"
+title = "Executive Summary"
+
+[[outputs]]
+id = "6QPb6pAVjQ1JAQu3f-kZn"
+uri = "file://docs/investor/Secret-Bible-Financial-Projections.pdf"
+type = "pdf"
+title = "Financial Projections"
+
+[[outputs]]
+id = "krmH_BRyxAFRsFZekaShk"
+uri = "file://docs/investor/Secret-Bible-Term-Sheet.pdf"
+type = "pdf"
+title = "Term Sheet (Draft)"
+
+[[outputs]]
+id = "DzCkxtnvYmeQx0uBY8fEV"
+uri = "file://docs/investor/Secret-Bible-Pending-Litigation.pdf"
+type = "pdf"
+title = "Pending Litigation Statement"

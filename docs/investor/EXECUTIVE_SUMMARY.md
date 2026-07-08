@@ -1,4 +1,4 @@
-# Sea Scroll — Executive Summary
+# Secret Bible — Executive Summary
 
 *Prepared July 2026*
 
@@ -6,7 +6,7 @@
 
 ## The Company
 
-**Sea Scroll** is an AI-powered Bible study application available on iOS, Android, and the web. It combines a multi-translation Bible reader (including the Ethiopian Orthodox canon in English and Amharic) with an AI study companion — "Bible Buddy" — that answers questions, explains verses, generates book synopses, and supports conversational Bible study in multiple languages.
+**Secret Bible** is an AI-powered Bible study application available on iOS, Android, and the web. It combines a multi-translation Bible reader (including the Ethiopian Orthodox canon in English and Amharic) with an AI study companion — "Bible Buddy" — that answers questions, explains verses, generates book synopses, and supports conversational Bible study in multiple languages.
 
 The app launched in **March 2026** and is live today at **vagabondbible.com** (web) and in the Apple App Store and Google Play Store (bundle: com.vagabondbible.app).
 
@@ -50,7 +50,7 @@ Billing via Stripe (web) and RevenueCat/App Store/Play Store (mobile). Additiona
 - Bible app market leader YouVersion has 500M+ installs — proving massive demand — but offers no AI study companion and no regional pricing.
 - Faith-tech apps (Hallow, Glorify, Pray.com) have raised $100M+ collectively and reached $100M+ ARR, validating consumer willingness to pay for spiritual apps.
 - Our emerging-market tier ($1.99) targets the fastest-growing Christian populations (Sub-Saharan Africa, projected 1.3B Christians by 2050), a segment competitors ignore.
-- Unique wedge: the Ethiopian Orthodox community (~50M members worldwide) has no modern app for its 81-book canon. Sea Scroll ships it in English and Amharic.
+- Unique wedge: the Ethiopian Orthodox community (~50M members worldwide) has no modern app for its 81-book canon. Secret Bible ships it in English and Amharic.
 
 ## Financial Projections (Summary)
 
@@ -75,4 +75,4 @@ We are raising a pre-seed round to fund user acquisition (ambassador program, ch
 
 ---
 
-*Contact: The Traveling Church / Sea Scroll — vagabondbible.com*
+*Contact: The Traveling Church / Secret Bible — vagabondbible.com*
