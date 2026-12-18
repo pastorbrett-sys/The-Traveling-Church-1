@@ -9,7 +9,7 @@ This folder documents the product represented by the current repository. It does
 - The backend, database and account services are shared services. Only Sea Scroll-facing paths and behavior are described here.
 - No production account, app-store console, Google Cloud console, live customer data, or device build was inspected.
 - No product file was edited. No database or paid AI endpoint was called.
-- Screenshots were skipped. The native apps and signed-in/interactive states cannot all be captured from the available browser preview without building or signing in, and the task forbids creating test accounts or modifying the product for capture.
+- **Partial screenshots captured in `case-study/screens/`:** 14 portfolio-clean, toggle-free PNG screenshots (12 Web desktop from live `https://seascroll.org` + 2 Web mobile `390×844` login screens) are saved under `case-study/screens/` with a full inventory and skip list in `case-study/screens/README.md`. Signed-in screens, interactive/AI states, non-login dev mobile screens (blocked by the dev `PlatformToggle`), and iOS/Android native previews were skipped under the read-only and no-dev-toggle constraints.
 
 ## File inventory
 
@@ -59,7 +59,7 @@ This folder documents the product represented by the current repository. It does
 | `ai-differentiation-roadmap.md` | Implemented product distinctions and unbuilt ideas |
 | `gaps-and-reality-check.md` | Master checklist of what is real, partial/quirky, not built, and unverified |
 
-There is no `screens/` directory because no screenshot set could be captured within the constraints.
+See `screens/README.md` for the 14 captured PNG screenshots and the full list of skipped screens, states, and platforms.
 
 ## Coverage map
 
