@@ -57,6 +57,7 @@ This folder documents the product represented by the current repository. It does
 | `ai-citations-memory-output.md` | Citations, conversation context and output rendering |
 | `ai-quality-cost-privacy.md` | Evaluation, cost, observability and data handling |
 | `ai-differentiation-roadmap.md` | Implemented product distinctions and unbuilt ideas |
+| `gaps-and-reality-check.md` | Master checklist of what is real, partial/quirky, not built, and unverified |
 
 There is no `screens/` directory because no screenshot set could be captured within the constraints.
 
@@ -70,10 +71,13 @@ The files above cover the requested 48 topics: platforms (1–4), structure (5�
 - **Domain selection chooses the web product:** a host-detection helper selects a product router. Sea Scroll domains and native builds resolve to the Sea Scroll router. This case study only describes that router's Sea Scroll use.
 - **Native tabs favor frequent tasks:** five bottom destinations are Study, Bible, Prayer, Notes and Profile. Chat and Bible are two modes under one route.
 - **The Bible source differs for Amharic:** common translations are requested from the HelloAO Bible API; Amharic and Ethiopian Orthodox content is served from local files. This is a product/data-source split rather than a model fine-tune.
-- **AI model routing separates chat from search:** chat uses a smaller English model than smart search, while Amharic translations route to Gemini Flash. The code contains no model-selection explanation beyond the route/model split.
-- **Tradition is a user-selected personalization layer:** it influences the AI persona wording and is synchronized to the signed-in user profile; the prompt explicitly carries the selection.
-- **The interface has platform-specific safe-area work:** native spacing, status-bar overlay, dark native tab chrome and responsive web containers are custom rather than a separately implemented native design system.
-- **Brand changed while technical identifiers remained:** repository history records Sea Scroll-facing rebranding while the app retains some historical internal identifiers for existing integrations. This is a code/history observation, not an assertion about store-console configuration.
+- **AI model routing separates chat from search, and migrated off retired GPT-4o models:** Git history (`7c8e6e0c`) shows a migration from retired `gpt-4o`/`gpt-4o-mini` to `gpt-5`/`gpt-5-mini`, with `reasoning_effort: "minimal"` added for latency and non-empty short responses, while Amharic translations route to `gemini-2.5-flash` with `thinkingBudget: 0`.
+- **Tradition is a user-selected personalization layer:** Git history (`3f17b226`, `2fc599cf`) shows the tradition picker evolving from initial chat selection into 5 quick bubbles plus an AI-classified "Other" option and a Profile settings editor; it changes both the assistant title ("Pastor" vs. "Father") and theological prompt emphasis.
+- **Animated "Pastor / Priest" hero title reserves fixed width:** Git history (`eb9f517e`, `8d6c3d37`) shows the landing hero title was updated to animate between "Pastor" and "Priest" while reserving width for the longest word to avoid horizontal layout shift.
+- **Light-mode-only visual policy:** `client/src/index.css` explicitly notes dark mode was removed so the web surfaces remain light-only, while the native bottom tab bar and prayer screens use dark chrome.
+- **The interface has platform-specific safe-area work:** native spacing, status-bar overlay (`@capacitor-community/safe-area` with Capacitor's built-in `SystemBars` insets disabled), dark native tab chrome and responsive web containers are custom rather than a separately implemented native design system.
+- **Brand changed while technical identifiers remained:** repository history records Sea Scroll-facing rebranding while intentionally keeping `vagabondbible.com`, `com.vagabondbible.app`, and the `"Vagabond Bible Pro"` RevenueCat entitlement intact so existing subscriptions, webhooks, and store listings do not break.
+- **Native builds strip non-Sea-Scroll assets:** `scripts/prepare-native-build.js` is run before `npx cap sync` to remove large unrelated workspace assets from the mobile bundle.
 - **Offline scope is deliberately limited in implementation:** a service worker does not cache pages or Bible content; it returns a 503 response when network fetch fails. The app shows an offline banner rather than advertising offline Bible access.
 
 ## Unsure — needs Brett's review

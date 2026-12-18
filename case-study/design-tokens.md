@@ -2,24 +2,41 @@
 
 Values below are extracted from CSS variables and repeated component styles. Some controls use literal values outside the global theme.
 
-## Global theme (light)
+## Global theme (light — from `client/src/index.css`)
 
-| Token | Value |
+| Token | CSS Variable | Value |
+|---|---|---|
+| Background | `--background` | `hsl(30, 20%, 97%)` |
+| Foreground | `--foreground` | `hsl(20, 10%, 25%)` |
+| Card / Popover | `--card`, `--popover` | `hsl(0, 0%, 100%)` |
+| Card / Popover foreground | `--card-foreground`, `--popover-foreground` | `hsl(20, 10%, 25%)` |
+| Primary | `--primary` | `hsl(25, 35%, 45%)` |
+| Primary foreground | `--primary-foreground` | `hsl(30, 20%, 97%)` |
+| Secondary | `--secondary` | `hsl(35, 65%, 55%)` |
+| Secondary foreground | `--secondary-foreground` | `hsl(20, 10%, 25%)` |
+| Accent | `--accent` | `hsl(15, 45%, 60%)` |
+| Accent foreground | `--accent-foreground` | `hsl(30, 20%, 97%)` |
+| Muted | `--muted` | `hsl(30, 15%, 90%)` |
+| Muted foreground | `--muted-foreground` | `hsl(20, 10%, 40%)` |
+| Border / Input | `--border`, `--input` | `hsl(30, 20%, 88%)` |
+| Focus ring | `--ring` | `hsl(25, 35%, 45%)` |
+| Destructive | `--destructive` | `hsl(355.93deg 48.36% 47.84%)` |
+| Destructive foreground | `--destructive-foreground` | `hsl(0, 0%, 100%)` |
+| Radius | `--radius` | `0.75rem` |
+| Sans | `--font-sans` | `'Poppins', system-ui, -apple-system, sans-serif` |
+| Heading | `--font-heading` | `'Playfair Display', Georgia, serif` |
+| Serif fallback | `--font-serif` | `Georgia, serif` |
+| Mono | `--font-mono` | `Menlo, monospace` |
+| Hero title scale | `.hero-title` | `2.8125rem` (45px) base, `3.75rem` (60px) at `>=768px`, `4.6875rem` (75px) at `>=1024px` |
+
+## Safe-area and native layout CSS variables
+
+| CSS Variable | Value |
 |---|---|
-| Background | `hsl(30, 20%, 97%)` |
-| Foreground | `hsl(20, 10%, 25%)` |
-| Card | `hsl(0, 0%, 100%)` |
-| Primary | `hsl(25, 35%, 45%)` |
-| Secondary | `hsl(35, 65%, 55%)` |
-| Accent | `hsl(15, 45%, 60%)` |
-| Muted | `hsl(30, 15%, 90%)` |
-| Border/input | `hsl(30, 20%, 88%)` |
-| Destructive | `hsl(355.93deg 48.36% 47.84%)` |
-| Radius | `0.75rem` |
-| Sans | Poppins, system sans-serif |
-| Heading | Playfair Display, Georgia |
-| Serif fallback | Georgia |
-| Mono | Menlo |
+| `--safe-area-top` / `--safe-area-bottom` / `--safe-area-left` / `--safe-area-right` | `env(safe-area-inset-*, 0px)` |
+| `--android-status-bar-height` | `44px` (default fallback; may be overridden by safe-area plugin) |
+| `--tab-bar-height` | `64px` |
+| `--bottom-nav-offset` | `calc(var(--tab-bar-height) + var(--safe-area-bottom))` |
 
 ## Repeated product accents and layout
 

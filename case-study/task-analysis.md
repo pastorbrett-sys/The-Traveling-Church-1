@@ -1,15 +1,22 @@
-# Task analysis: estimated steps
+# Task analysis: estimated steps from launch to done
 
-Counts below are **interaction estimates**, not measured usability results. “Launch” means the user has opened Sea Scroll. Typing is not counted as a tap/click. Exact count changes with the starting route, authentication and remembered browser state.
+Counts below are **code-derived interaction estimates** starting from an open Sea Scroll session (typing text and OS app-store install are excluded). Ranges reflect whether the user is already on the target tab/route or starting from Landing / another tab, and whether they are already signed in.
 
-| Task | Web desktop | Web mobile | Android | iOS | Wait/friction |
-|---|---:|---:|---:|---:|---|
-| Read a chosen chapter | ~3–5 clicks | ~3–5 taps | ~3–5 taps | ~3–5 taps | Translation/books/chapter data request |
-| Ask a first chat question | ~2–4 clicks plus typing | ~2–4 taps plus typing | ~2–4 taps plus typing | ~2–4 taps plus typing | Guest cap/login; stream waits for model |
-| Smart Search and open a result | ~4–6 clicks | ~4–6 taps | ~4–6 taps | ~4–6 taps | 500 ms debounce plus full AI JSON response; sign-in/usage limit |
-| Save verse note | ~5–7 clicks | ~5–7 taps | ~5–7 taps | ~5–7 taps | Account gate; note save API; text entry |
-| Compare selected verse | ~4–6 clicks | ~4–6 taps | ~4–6 taps | ~4–6 taps | Select verse, open compare, fetch selected translations |
-| Get verse insight | ~4–6 clicks | ~4–6 taps | ~4–6 taps | ~4–6 taps | Account/usage gate; conversation creation and streamed model response |
-| Start prayer timer | ~1–3 clicks | ~1–3 taps | ~1–3 taps | ~1–3 taps | Optional track loading; audio permissions/platform behavior not measured |
+| Core task | Web desktop | Web mobile | Android | iOS | Concrete steps in code | Waiting points & friction |
+|---|---:|---:|---:|---:|---|---|
+| **Read a specific Bible chapter** | 3–5 clicks | 3–5 taps | 3–5 taps | 3–5 taps | 1) Open Bible (`Start Reading` on landing or `Bible` tab in `PastorChat` / `NativeTabBar`) → 2) Optional translation picker → 3) Open book picker & pick book → 4) Pick chapter | `GET /api/bible/books/:translation` (cached in server memory for HelloAO/Amharic) + `GET /api/bible/chapter/:translation/:bookId/:chapter`. Fails completely if offline (`sw.js` returns 503). |
+| **Ask Pastor/Father Brett a first question (guest)** | 2–4 clicks + typing | 2–4 taps + typing | 2–4 taps + typing | 2–4 taps + typing | 1) Open Study (`Talk to Pastor or Priest` or `Study` tab) → 2) Optional tradition bubble (`WelcomeMessage`) → 3) Tap quick prompt or type message → 4) Press `Enter` or tap `Send` | `POST /api/chat/guest` streams SSE (`gpt-5-mini` or `gemini-2.5-flash`). Capped at **5 messages / 24h**; history is not saved. |
+| **Ask Pastor/Father Brett a question (signed in)** | 2–4 clicks + typing | 2–4 taps + typing | 2–4 taps + typing | 2–4 taps + typing | Same as above; auto-creates or resumes conversation in PostgreSQL | `POST /api/conversations/:id/messages` checks `chat_message` limit (`10/mo` Free, `50/day` Pro Premium, `25/day` Pro Emerging), writes user msg, loads **full** history, then streams SSE. |
+| **Smart Search and open a result** | 4–6 clicks + typing | 4–6 taps + typing | 4–6 taps + typing | 4–6 taps + typing | 1) Open Bible → 2) Tap search bar & type ≥2 chars → 3) Wait for AI cards → 4) Tap a `verse`/`book`/`topic`/`question` result | **Sign-in required.** 500 ms debounce + full non-streamed JSON LLM call (`gpt-5` or `gemini-2.5-flash`, no streaming). Click-through makes a second call (`POST /api/bible/smart-search/use-credit`) before navigating, then fetches actual chapter text. |
+| **Get AI Verse Insight** | 4–6 clicks | 4–6 taps | 4–6 taps | 4–6 taps | 1) In `BibleReader`, tap 1+ verses → 2) Tap `Verse Insights` in verse action bar → 3) Optional follow-up tap/typing | **Sign-in required.** `POST /api/conversations` (`Insight: ...`) checks/consumes `verse_insight` limit (`6/mo` Free, `25/day` Pro Premium, `12/day` Pro Emerging), then `POST /api/conversations/:id/messages` streams response (instant only on in-memory `verseInsightCache` hit). |
+| **Compare a verse across translations** | 4–6 clicks | 4–6 taps | 4–6 taps | 4–6 taps | 1) Tap 1+ verses in `BibleReader` → 2) Tap `Compare` → 3) Optionally toggle `KJV`/`BSB`/`WEB`/`ASV` | `POST /api/bible/compare` fetches each selected English translation from HelloAO. **`ETH`, `ETHE`, and `AMPROT` are filtered out** on the server. |
+| **Save a verse-linked note** | 5–7 clicks + typing | 5–7 taps + typing | 5–7 taps + typing | 5–7 taps + typing | 1) Tap 1+ verses → 2) Tap `Add Note` → 3) Type reflection → 4) Optional tag chips (`Faith`, `Hope`, `Gratitude`, `Prayer`, `Question`) → 5) Tap `Save Note` | **Sign-in required.** Free users capped at **3 total notes** (`UpgradeDialog` blocks 4th). |
+| **Share a verse image (`VerseShareSheet`)** | 4–6 clicks | 4–6 taps | 4–6 taps | 4–6 taps | 1) Tap 1+ verses → 2) Tap `Share` → 3) Pick background image → 4) Tap `Share` / save | Image rendering/export plus browser Web Share API / download vs. native Capacitor Share plugin. |
+| **Start a Prayer Timer with music** | 2–4 clicks | 2–4 taps | 2–4 taps | 2–4 taps | 1) Open Prayer (`FloatingPrayerButton` or `Prayer` tab) → 2) Pick `5 MIN` / `10 MIN` / `30 MIN` → 3) Optional `Tap to pick music` & select from 10 tracks → 4) Tap `START` | ~1 s intro animation; remote/bundled audio track load. Audio survives route changes via `PrayerAudioProvider`. |
+| **Change AI tradition (`TraditionSettings`)** | 3–5 clicks | 3–5 taps | 3–5 taps | 3–5 taps | 1) Open `Profile` (`/profile`) → 2) Tap tradition preset (`Protestant`, `Catholic`, `Orthodox`, `Not sure`) or `Other` + type + `Continue` | Custom `"Other"` calls `POST /api/user/tradition/classify` (`gpt-5-mini`, 5 req/min IP rate limit), then `PUT /api/user/tradition` (if signed in). |
+| **Manage push notifications** | Not available | Not available | 3–4 taps | 3–4 taps | 1) Tap `Profile` tab → 2) Scroll to `NotificationSettings` → 3) Tap `Enable Push Notifications` (if not granted) or toggle `Verse of the Week` | Native-only (`isNative`). OS permission prompt on first request; `PUT /api/notifications/preferences/:id` saves toggle. |
 
-On native, most tasks may require one initial tap on the appropriate bottom tab. On web, landing-page entry may add a click before Study/Bible. These ranges are based on visible controls and do not include install, account creation, app-store review or typing time.
+## Cross-platform friction notes
+
+- **Guest tap on Native `Notes` or `Profile`:** `NativeTabBar` intercepts the tap and opens `LoginSheet` with `redirectUrl="/pastor-chat?tab=bible"`, adding extra navigation steps to reach Notes or Profile after signing in.
+- **No automated usability timing:** All counts above are structural estimates from component event handlers, not measured stopwatch data.

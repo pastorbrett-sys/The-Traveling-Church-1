@@ -1,16 +1,21 @@
 # Settings and personalization
 
-| Setting/action | What it changes | Web desktop | Web mobile | Android | iOS |
-|---|---|---:|---:|---:|---:|
-| Bible translation | Text source and Amharic language behavior | Yes | Yes | Yes | Yes |
-| AI tradition/persona | Tradition context and “Pastor”/“Father” title in assistant prompt | Yes | Yes | Yes | Yes |
-| Name/photo/email | Profile display from account data; no profile editor evidenced in reviewed screen | Read/display | Read/display | Read/display | Read/display |
-| Notification permission | OS authorization for push | No UI | No UI | OS permission | OS permission |
-| Verse notification preferences | Toggle active notification types | Hidden | Hidden | Yes | Yes |
-| Subscription | View Pro state; web billing portal or native store settings/restore | Stripe | Stripe | RevenueCat/store | RevenueCat/store |
-| AI usage | View counts/remaining limits and upgrade | Yes | Yes | Yes | Yes |
-| Sign out | End current account session | Yes | Yes | Yes | Yes |
-| Delete account | Permanently remove account/data after confirmation | Yes | Yes | Yes | Yes |
-| Reader choice / selected chapter | Current reader screen state | Current device/session | Current device/session | Current device/session | Current device/session |
+Sea Scroll has no standalone `/settings` route. User preferences live in three places: **Profile** (`/profile`), **inline controls** inside `BibleReader` and `PastorChat`, and **device/OS settings** on Android and iOS.
 
-Translation is stored in local storage, not a dedicated server profile preference. Tradition is cached locally and synchronized to a user profile when authenticated. The repository has no theme selector; CSS describes light web surfaces, with a dark native tab bar.
+## Complete settings inventory
+
+| Setting / control | Where it lives | What it changes | Persistence & sync | Web desktop | Web mobile | Android | iOS |
+|---|---|---|---|---|---|---|---|
+| **Bible translation** | `BibleReader` toolbar, `PastorChat` selector | Switches scripture source (`KJV`, `BSB`, `WEB`, `ASV` via HelloAO; `ETH`, `AMPROT` via local files), switches UI language (`en` vs. `am`), and routes AI models (`gpt-5`/`gpt-5-mini` vs. `gemini-2.5-flash`). | `localStorage` key `bibleTranslation` + `translationChanged` custom event. **Device-local only** (not synced to `users` table). | Built | Built | Built | Built |
+| **Christian tradition & AI persona** | `WelcomeMessage` (first chat) and `TraditionSettings` on `/profile` | Sets `tradition` (display label, max 80 chars), `traditionCategory` (`catholic`, `orthodox`, `protestant`, `other`), and `personaTitle` (`Pastor` or `Father`). Appends tradition instructions to AI system prompt and changes greeting/title. | Cached in `localStorage` and persisted to `users` table via `PUT /api/user/tradition` when signed in. Custom `"Other"` classified via `POST /api/user/tradition/classify`. | Built | Built | Built | Built |
+| **Account identity (name, email, photo)** | `Profile` (`/profile`) | Read-only display of `firstName`, `lastName`, `email`, and `profileImageUrl` synced from Firebase Auth. | PostgreSQL `users` table. **No in-app profile-editing form** was found. | Read-only | Read-only | Read-only | Read-only |
+| **Subscription & billing management** | `Profile` (`/profile`) and `UpgradeDialog` | Shows Free vs. Pro tier, status (`active`, `trialing`, `canceled`, `pastDue`), renewal/end date, and opens Stripe Customer Portal (web) or RevenueCat purchase / `Restore Purchases` (native). | `users.stripeCustomerId`, `users.stripeSubscriptionId`, `users.revenueCatUserId`, `users.revenueCatEntitlement` (`"Vagabond Bible Pro"`), `users.revenueCatExpiresAt`, `users.pricingTier`. | Stripe Checkout & Portal | Stripe Checkout & Portal | RevenueCat / Google Play | RevenueCat / Apple IAP |
+| **Usage & AI credits visibility** | `Profile` (`/profile`, "Usage This Period" card) | Displays used/remaining counts for Chat, Smart Search, Book Synopsis, Verse Insights, and Notes, reset date (`monthly` for Free, `daily` UTC for Pro), and overage `user_credits`. | Read from `GET /api/usage` (`feature_usage`, `daily_usage`, `notes`, `user_credits`). | Built | Built | Built | Built |
+| **Push notification permission** | `usePushNotifications.ts` (auto on sign-in) & `NotificationSettings` on `/profile` | Requests OS push permission and registers FCM device token + timezone + UTC offset via `POST /api/notifications/register-token`. | `push_tokens` table (per device). | Not built (hidden) | Not built (hidden) | OS permission + FCM | OS permission + APNs/FCM |
+| **Notification type toggles** | `NotificationSettings` on `/profile` | Toggles active server notification types (e.g., `Verse of the Week`) via `PUT /api/notifications/preferences/:id`. | `user_notification_preferences` table (per user). | Not built (hidden) | Not built (hidden) | Built | Built |
+| **Onboarding tooltips state** | `OnboardingProvider` inside `BibleReader` | Tracks dismissal of 3 discovery tooltips (`translation_tooltip`, `verse_tooltip`, `action_bar_tooltip`). No user-facing "Reset tooltips" button exists. | `users.hasSeenTranslationTooltip`, `hasSeenVerseTooltip`, `hasSeenActionBarTooltip`. | Built | Built | Built | Built |
+| **Prayer timer duration & audio track** | `PrayerTimer` (`/prayer-timer`) + `PrayerAudioProvider` | Sets session duration (`5`, `10`, `30` min), selects from 10 ambient tracks, mute/play state. | In-memory React context during active runtime; not synced across devices. | Built | Built | Built | Built |
+| **Floating prayer button position** | `FloatingPrayerButton` | User can drag the floating button to reposition it on screen. | Client-side state/local preference. | Built | Built | Built | Built |
+| **Sign out** | `Profile` (`/profile`) | Calls `logoutFirebase()` + backend logout and clears client auth cache. | Clears client session/token. | Built | Built | Built | Built |
+| **Delete account** | `Profile` (`/profile` with `AlertDialog`) & `/delete-account` | Permanently deletes user account and associated data after confirmation. | Server deletion endpoint + PostgreSQL. | Built | Built | Built | Built |
+| **Theme / dark mode / font-size slider** | — | — | **Not built.** `client/src/index.css` explicitly states `Dark mode removed - app is light mode only`. No in-app reader font-size or line-height preference was found. | Not built | Not built | Not built | Not built |

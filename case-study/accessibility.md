@@ -8,7 +8,7 @@ This is a source inspection, not a VoiceOver, TalkBack, keyboard or contrast tes
 - Buttons and form labels are used throughout login, settings and reader controls.
 - Focused reader search, chat input and modal controls have test IDs; test IDs are not accessibility labels.
 - Some meaningful image controls contain alt text; decorative icons are often paired with visible text.
-- Focus-visible styling is present for at least the landing donation button.
+- Focus-visible styling is explicitly defined on Sea Scroll's `.btn-upgrade` (`outline: 3px solid rgba(107, 78, 10, 0.6); outline-offset: 3px`) and via Tailwind/Radix ring utilities on standard controls.
 - Keyboard: Enter sends chat; Shift+Enter makes a new line. Browser input controls remain keyboard-operable where native HTML/Radix behavior is preserved.
 - Amharic copy is available in important study and account flows.
 
