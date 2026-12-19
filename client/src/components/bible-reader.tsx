@@ -8,6 +8,12 @@ import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { getBottomNavOffset, getBottomInset } from "@/lib/native-spacing";
 import { useAuth } from "@/hooks/use-auth";
 import { OnboardingTooltip, useOnboardingState } from "@/components/onboarding";
+import {
+  SacredUserMessage,
+  SacredAssistantMessage,
+  SacredThinkingBubble,
+  SacredChatComposer,
+} from "@/components/sacred-chat-ui";
 import { 
   Book, 
   Bookmark,
@@ -191,7 +197,7 @@ const uiText = {
     smartSearch: "Smart Search",
     smartSearchLimitReached: "Smart Search Limit Reached",
     upgradeForUnlimited: "Upgrade to Pro for unlimited access",
-    consultingBigGuy: "Consulting THE Big Guy...",
+    consultingBigGuy: "Pausing to reflect…",
     current: "Current",
     quickPrompts: "Quick prompts",
     whatDoesThisMean: "What does this mean to me?",
@@ -260,7 +266,7 @@ const uiText = {
     smartSearch: "ብልጥ ፍለጋ",
     smartSearchLimitReached: "የፍለጋ ገደብ ደርሷል",
     upgradeForUnlimited: "ለያልተገደበ መዳረሻ ወደ ፕሮ ያሻሽሉ",
-    consultingBigGuy: "እግዚአብሔርን በመጠየቅ ላይ...",
+    consultingBigGuy: "በማሰላሰል ላይ…",
     current: "አሁኑኑ",
     quickPrompts: "ፈጣን ጥቆማዎች",
     whatDoesThisMean: "ይህ ለእኔ ምን ማለት ነው?",
@@ -2145,17 +2151,16 @@ Reference: ${verseRef} (${translation})`;
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 touch-auto overscroll-contain" ref={insightChatRef} style={{ touchAction: "pan-y", paddingBottom: isNative ? "calc(160px + env(safe-area-inset-bottom, 0px))" : "100px" }}>
-              <div className="max-w-2xl mx-auto space-y-4">
-                <div className="border-l-2 border-[#c08e00] pl-3 mb-6 mt-2">
-                  <p className="text-2xl font-serif font-bold mb-1 text-foreground">{insightVerseRef}</p>
-                  <p className="text-sm italic text-foreground">"{insightVerseText}"</p>
+            <div className="flex-1 overflow-y-auto p-4 touch-auto overscroll-contain" ref={insightChatRef} style={{ touchAction: "pan-y", paddingBottom: isNative ? "calc(160px + env(safe-area-inset-bottom, 0px))" : "110px" }}>
+              <div className="max-w-2xl mx-auto space-y-6">
+                <div className="border-l-2 border-[#b7924c] pl-3.5 py-0.5 mb-6 mt-2 bg-[#e8dcc0]/25 rounded-r-md">
+                  <p className="text-xl font-serif font-semibold mb-1 text-[#302d26]">{insightVerseRef}</p>
+                  <p className="text-sm font-serif italic text-[#5b5448] leading-relaxed">"{insightVerseText}"</p>
                 </div>
 
                 {isLoadingInsight && insightMessages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-8 gap-2">
-                    <Loader2 className="w-6 h-6 animate-spin text-[#c08e00]" />
-                    <span className="text-sm text-muted-foreground">{t.consultingBigGuy} 👆</span>
+                  <div className="py-4">
+                    <SacredThinkingBubble label={t.consultingBigGuy} />
                   </div>
                 ) : (
                   insightMessages.map((msg, index) => (
@@ -2163,71 +2168,55 @@ Reference: ${verseRef} (${translation})`;
                       key={index}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className={`${msg.role === "user" ? "flex justify-end" : ""}`}
                     >
                       {msg.role === "user" ? (
-                        <div className="bg-primary text-primary-foreground rounded-2xl rounded-br-sm px-4 py-2 max-w-[85%]">
-                          <p className="text-sm">{msg.content}</p>
-                        </div>
+                        <SacredUserMessage>
+                          <p className="whitespace-pre-wrap">{msg.content}</p>
+                        </SacredUserMessage>
                       ) : (
-                        <div className={msg.isInitialInsight ? "border-l-2 border-[#c08e00]/50 pl-3" : ""}>
-                          <div className="prose prose-sm dark:prose-invert max-w-none">
-                            <ReactMarkdown
-                              components={{
-                                strong: ({ children }) => (
-                                  <strong className="font-serif font-bold">{children}</strong>
-                                ),
-                              }}
-                            >
-                              {msg.content}
-                            </ReactMarkdown>
-                          </div>
-                        </div>
+                        <SacredAssistantMessage
+                          accentBorder={msg.isInitialInsight}
+                          showDivider={index < insightMessages.length - 1 || !isStreamingInsight}
+                        >
+                          <ReactMarkdown
+                            components={{
+                              strong: ({ children }) => (
+                                <strong className="font-serif font-semibold text-[#302d26]">{children}</strong>
+                              ),
+                            }}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+                        </SacredAssistantMessage>
                       )}
                     </motion.div>
                   ))
                 )}
 
                 {isStreamingInsight && (
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#c08e00]" />
-                    <span className="text-sm">{t.consultingBigGuy} 👆</span>
-                  </div>
+                  <SacredThinkingBubble label={t.consultingBigGuy} />
                 )}
               </div>
             </div>
 
             <div 
-              className="fixed left-0 right-0 border-t p-3 bg-background"
+              className="fixed left-0 right-0 px-4 pt-3 bg-gradient-to-t from-background via-background/95 to-background/70 backdrop-blur-sm"
               style={{ 
                 bottom: isNative ? getBottomNavOffset() : "0",
-                paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 12px)` 
+                paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 14px)` 
               }}
             >
-              <div className="max-w-2xl mx-auto flex gap-2 items-stretch">
-                <Textarea
+              <div className="max-w-2xl mx-auto">
+                <SacredChatComposer
                   ref={insightInputRef}
-                  placeholder={t.askFollowUp}
                   value={insightInput}
-                  onChange={(e) => setInsightInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendInsightMessage();
-                    }
-                  }}
-                  rows={1}
-                  className="resize-none min-h-[44px] max-h-32 py-[10px] flex items-center text-foreground"
-                  data-testid="input-insight-followup"
+                  onChange={setInsightInput}
+                  onSend={handleSendInsightMessage}
+                  placeholder={t.askFollowUp}
+                  disabled={isStreamingInsight}
+                  inputTestId="input-insight-followup"
+                  sendTestId="button-send-insight"
                 />
-                <Button
-                  onClick={handleSendInsightMessage}
-                  disabled={!insightInput.trim() || isStreamingInsight}
-                  className="shrink-0 bg-[#c08e00] hover:bg-[#a07800] text-white aspect-square h-[44px] w-[44px] p-0"
-                  data-testid="button-send-insight"
-                >
-                  <Send className="w-4 h-4" />
-                </Button>
               </div>
             </div>
             </motion.div>
@@ -2275,16 +2264,15 @@ Reference: ${verseRef} (${translation})`;
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4 touch-auto overscroll-contain" ref={discussionChatRef} style={{ touchAction: "pan-y", paddingBottom: isNative ? "calc(160px + env(safe-area-inset-bottom, 0px))" : "100px" }}>
-              <div className="max-w-2xl mx-auto space-y-4">
-                <div className="border-l-2 border-[#c08e00] pl-3 mb-6 mt-2">
-                  <p className="text-lg font-serif font-bold mb-1 text-foreground">{discussionQuestion}</p>
+            <div className="flex-1 overflow-y-auto p-4 touch-auto overscroll-contain" ref={discussionChatRef} style={{ touchAction: "pan-y", paddingBottom: isNative ? "calc(160px + env(safe-area-inset-bottom, 0px))" : "110px" }}>
+              <div className="max-w-2xl mx-auto space-y-6">
+                <div className="border-l-2 border-[#b7924c] pl-3.5 py-1 mb-6 mt-2 bg-[#e8dcc0]/25 rounded-r-md">
+                  <p className="text-lg font-serif font-semibold text-[#302d26]">{discussionQuestion}</p>
                 </div>
 
                 {discussionMessages.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center py-8 gap-2">
-                    <Loader2 className="w-6 h-6 animate-spin text-[#c08e00]" />
-                    <span className="text-sm text-muted-foreground">{t.consultingBigGuy} 👆</span>
+                  <div className="py-4">
+                    <SacredThinkingBubble label={t.consultingBigGuy} />
                   </div>
                 ) : (
                   discussionMessages.map((msg, index) => (
@@ -2292,71 +2280,56 @@ Reference: ${verseRef} (${translation})`;
                       key={index}
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className={`${msg.role === "user" ? "flex justify-end" : ""}`}
                     >
                       {msg.role === "user" ? (
-                        <div className="bg-primary text-primary-foreground rounded-2xl rounded-br-sm px-4 py-2 max-w-[85%]">
-                          <p className="text-sm">{msg.content}</p>
-                        </div>
+                        <SacredUserMessage>
+                          <p className="whitespace-pre-wrap">{msg.content}</p>
+                        </SacredUserMessage>
                       ) : (
-                        <div className={msg.isInitialAnswer ? "border-l-2 border-[#c08e00]/50 pl-3" : ""}>
-                          <div className="prose prose-sm dark:prose-invert max-w-none">
-                            <ReactMarkdown
-                              components={{
-                                strong: ({ children }) => (
-                                  <strong className="font-serif font-bold">{children}</strong>
-                                ),
-                              }}
-                            >
-                              {msg.content}
-                            </ReactMarkdown>
-                          </div>
-                        </div>
+                        <SacredAssistantMessage
+                          accentBorder={msg.isInitialAnswer}
+                          showDivider={index < discussionMessages.length - 1 || !isStreamingDiscussion}
+                        >
+                          <ReactMarkdown
+                            components={{
+                              strong: ({ children }) => (
+                                <strong className="font-serif font-semibold text-[#302d26]">{children}</strong>
+                              ),
+                            }}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+                        </SacredAssistantMessage>
                       )}
                     </motion.div>
                   ))
                 )}
 
                 {isStreamingDiscussion && (
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#c08e00]" />
-                    <span className="text-sm">{t.consultingBigGuy} 👆</span>
-                  </div>
+                  <SacredThinkingBubble label={t.consultingBigGuy} />
                 )}
               </div>
             </div>
 
             <div 
-              className="fixed left-0 right-0 border-t p-3 bg-background"
+              className="fixed left-0 right-0 px-4 pt-3 bg-gradient-to-t from-background via-background/95 to-background/70 backdrop-blur-sm"
               style={{ 
                 bottom: isNative ? getBottomNavOffset() : "0",
-                paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 12px)` 
+                paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 14px)` 
               }}
             >
-              <div className="max-w-2xl mx-auto flex gap-2 items-stretch">
-                <Textarea
+              <div className="max-w-2xl mx-auto">
+                <SacredChatComposer
                   ref={discussionInputRef}
-                  placeholder={t.askFollowUp}
                   value={discussionInput}
-                  onChange={(e) => setDiscussionInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSendDiscussionMessage();
-                    }
-                  }}
-                  rows={1}
-                  className="resize-none min-h-[44px] max-h-32 py-[10px] flex items-center text-foreground"
-                  data-testid="input-discussion-followup"
+                  onChange={setDiscussionInput}
+                  onSend={handleSendDiscussionMessage}
+                  placeholder={t.askFollowUp}
+                  disabled={isStreamingDiscussion}
+                  sendDisabled={!discussionInput.trim() || isStreamingDiscussion || !discussionConversationId}
+                  inputTestId="input-discussion-followup"
+                  sendTestId="button-send-discussion"
                 />
-                <Button
-                  onClick={handleSendDiscussionMessage}
-                  disabled={!discussionInput.trim() || isStreamingDiscussion || !discussionConversationId}
-                  className="shrink-0 bg-[#c08e00] hover:bg-[#a07800] text-white aspect-square h-[44px] w-[44px] p-0"
-                  data-testid="button-send-discussion"
-                >
-                  <Send className="w-4 h-4" />
-                </Button>
               </div>
             </div>
             </motion.div>

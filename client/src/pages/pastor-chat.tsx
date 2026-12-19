@@ -10,6 +10,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { LoginSheet } from "@/components/login-sheet";
 import {
+  SacredUserMessage,
+  SacredAssistantMessage,
+  SacredThinkingBubble,
+  SacredChatComposer,
+} from "@/components/sacred-chat-ui";
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -104,7 +110,7 @@ const chatUiText = {
     dailyResetMessage: "Your daily limit resets at midnight UTC.",
     monthlyResetMessage: "Your limit resets next month.",
     creditsAvailable: "Or buy credits to continue now",
-    consultingBigGuy: "Consulting THE Big Guy 👆...",
+    consultingBigGuy: "Pausing to reflect…",
     bibleVersion: "Bible Version",
     quickGreeting: "What do you need right now?",
     quickStudy: "Study a specific passage",
@@ -143,7 +149,7 @@ const chatUiText = {
     monthlyResetMessage: "ገደብዎ በቀጣይ ወር ይታደሳል።",
     creditsAvailable: "ወይም አሁን ለመቀጠል ክሬዲት ይግዙ",
     unlimited: "ያልተገደበ",
-    consultingBigGuy: "እግዚአብሔርን በመጠየቅ ላይ 👆...",
+    consultingBigGuy: "በማሰላሰል ላይ…",
     bibleVersion: "የመጽሐፍ ቅዱስ ትርጉም",
     quickGreeting: "አሁን ምን ያስፈልግዎታል?",
     quickStudy: "የተወሰነ ክፍል አጥና",
@@ -199,41 +205,37 @@ const WelcomeMessage = forwardRef<HTMLDivElement, WelcomeMessageProps>(({ transl
   return (
     <div ref={ref} className="space-y-4">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        className="flex justify-start"
+        transition={{ duration: 0.35, ease: "easeOut" }}
+        className="flex items-start gap-3.5 pb-4 border-b border-[#bcae93]/40"
+        data-testid="message-welcome"
       >
-        <div
-          className="flex items-center gap-3 bg-muted rounded-2xl px-4 py-3 max-w-[80%]"
-          data-testid="message-welcome"
-        >
-          <img
-            src={pastorBrettIcon}
-            alt={personaName}
-            className="w-12 h-12 rounded-full flex-shrink-0"
-          />
-          <p className="text-sm text-foreground" data-testid="text-welcome-message">
-            {welcomeText}
-          </p>
-        </div>
+        <img
+          src={pastorBrettIcon}
+          alt={personaName}
+          className="w-11 h-11 rounded-full object-cover flex-shrink-0 border border-[#a77f37]/45 mt-0.5"
+        />
+        <p className="font-serif text-[15px] leading-[1.72] text-[#342f26]" data-testid="text-welcome-message">
+          {welcomeText}
+        </p>
       </motion.div>
 
       {tradition === null && !otherMode && !isClassifying && (
-        <div className="flex flex-wrap gap-2 justify-start" data-testid="tradition-picker">
+        <div className="flex flex-wrap gap-2 justify-start pt-1" data-testid="tradition-picker">
           {traditionOptions.map((opt, i) => (
             <motion.button
               key={opt.value}
-              initial={{ opacity: 0, scale: 0.8, y: 16 }}
+              initial={{ opacity: 0, scale: 0.92, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{
-                duration: 0.35,
-                delay: 0.4 + i * 0.1,
+                duration: 0.3,
+                delay: 0.25 + i * 0.08,
                 ease: [0.34, 1.56, 0.64, 1],
               }}
-              whileTap={{ scale: 0.93 }}
+              whileTap={{ scale: 0.95 }}
               onClick={() => onTraditionChoice(opt.value)}
-              className="inline-flex items-center gap-2 bg-[#b8860b]/10 border border-[#b8860b]/30 text-[#9a7209] dark:text-[#d4a843] rounded-full px-4 py-2.5 text-sm font-medium hover:bg-[#b8860b]/20 active:bg-[#b8860b]/25 transition-colors"
+              className="inline-flex items-center gap-2 border border-[#c0ae88]/70 bg-[#faf7ef]/45 text-[#665c4b] rounded-full px-4 py-2 text-xs font-sans font-medium hover:bg-[#e5d8bb]/45 hover:border-[#b89b60] hover:text-[#4c3f26] transition-colors"
               data-testid={`tradition-${opt.value}`}
             >
               {opt.label}
@@ -252,7 +254,7 @@ const WelcomeMessage = forwardRef<HTMLDivElement, WelcomeMessageProps>(({ transl
             const trimmed = otherText.trim();
             if (trimmed.length > 0) onTraditionOtherSubmit(trimmed);
           }}
-          className="flex gap-2 max-w-md"
+          className="flex gap-2 max-w-md pt-1"
           data-testid="tradition-other-form"
         >
           <input
@@ -262,13 +264,13 @@ const WelcomeMessage = forwardRef<HTMLDivElement, WelcomeMessageProps>(({ transl
             placeholder={t.traditionOtherPlaceholder}
             maxLength={120}
             autoFocus
-            className="flex-1 rounded-full border border-[#b8860b]/30 bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#b8860b]/40"
+            className="flex-1 rounded-full border border-[#d7cdb9] bg-[#fcf9f2]/90 px-4 py-2.5 text-sm text-[#39352d] placeholder:text-[#a49a87] focus:outline-none focus:border-[#b89b60]"
             data-testid="input-tradition-other"
           />
           <Button
             type="submit"
             disabled={otherText.trim().length === 0}
-            className="rounded-full bg-[#b8860b] hover:bg-[#9a7209] text-white"
+            className="rounded-full bg-[#9e7c3e] hover:bg-[#80632f] text-[#fffaf0]"
             data-testid="button-tradition-other-submit"
           >
             {t.traditionOtherSubmit}
@@ -278,25 +280,25 @@ const WelcomeMessage = forwardRef<HTMLDivElement, WelcomeMessageProps>(({ transl
 
       {tradition !== null && showQuickSelects && (
         <>
-          <div className="flex flex-wrap gap-2 justify-start">
+          <div className="flex flex-wrap gap-2 justify-start pt-1">
             {quickOptions.map((opt, i) => {
               const Icon = opt.icon;
               return (
                 <motion.button
                   key={opt.label}
-                  initial={{ opacity: 0, scale: 0.8, y: 16 }}
+                  initial={{ opacity: 0, scale: 0.92, y: 10 }}
                   animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{
-                    duration: 0.35,
-                    delay: 0.6 + i * 0.12,
+                    duration: 0.3,
+                    delay: 0.35 + i * 0.08,
                     ease: [0.34, 1.56, 0.64, 1],
                   }}
-                  whileTap={{ scale: 0.93 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={() => onQuickSelect?.(opt.label)}
-                  className="inline-flex items-center gap-2 bg-[#b8860b]/10 border border-[#b8860b]/30 text-[#9a7209] dark:text-[#d4a843] rounded-full px-4 py-2.5 text-sm font-medium hover:bg-[#b8860b]/20 active:bg-[#b8860b]/25 transition-colors"
+                  className="inline-flex items-center gap-2 border border-[#c0ae88]/70 bg-[#faf7ef]/45 text-[#665c4b] rounded-full px-3.5 py-2 text-xs font-sans font-medium hover:bg-[#e5d8bb]/45 hover:border-[#b89b60] hover:text-[#4c3f26] transition-colors"
                   data-testid={`quick-select-${i}`}
                 >
-                  <Icon className="w-4 h-4 flex-shrink-0" />
+                  <Icon className="w-3.5 h-3.5 flex-shrink-0 text-[#98702d]" />
                   {opt.label}
                 </motion.button>
               );
@@ -1150,7 +1152,7 @@ export default function PastorChat() {
         <div className={activeTab === "chat" ? "" : "hidden"}>
           <div className="w-full max-w-3xl mx-auto px-4" style={{ paddingBottom: isNative ? `calc(${footerHeight + 64}px + env(safe-area-inset-bottom, 0px))` : `${footerHeight}px` }}>
             {/* Messages area */}
-            <div ref={scrollAreaRef} className={`space-y-4 ${isNative ? 'pt-6' : 'pt-2'}`}>
+            <div ref={scrollAreaRef} className={`space-y-6 ${isNative ? 'pt-6' : 'pt-4'}`}>
             <AnimatePresence mode="popLayout">
               {displayMessages.map((message, index) => {
                 const isWelcomeMessage = index === 0 && messages.length === 0 && message.role === "assistant";
@@ -1163,44 +1165,33 @@ export default function PastorChat() {
                 return (
                   <motion.div
                     key={`${message.role}-${index}-${message.content.slice(0, 20)}`}
-                    initial={shouldAnimate ? { opacity: 0, y: 20 } : false}
+                    initial={shouldAnimate ? { opacity: 0, y: 12 } : false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={shouldAnimate ? { duration: 0.3, ease: "easeOut" } : { duration: 0 }}
-                    className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
                   >
-                    <div
-                      className={`max-w-[80%] rounded-2xl px-4 py-3 ${
-                        message.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-foreground"
-                      }`}
-                      data-testid={`message-${message.role}-${index}`}
-                    >
-                      {message.role === "user" ? (
-                        <p className="text-sm whitespace-pre-wrap selectable-text">{message.content}</p>
-                      ) : (
-                        <div className="text-sm prose prose-sm dark:prose-invert max-w-none prose-p:my-1 prose-headings:my-2 prose-ul:my-1 prose-li:my-0.5 [&_strong]:font-serif [&_strong]:text-foreground selectable-text">
-                          <ReactMarkdown components={markdownComponents}>{message.content}</ReactMarkdown>
-                        </div>
-                      )}
-                    </div>
+                    {message.role === "user" ? (
+                      <SacredUserMessage testId={`message-${message.role}-${index}`}>
+                        <p className="whitespace-pre-wrap">{message.content}</p>
+                      </SacredUserMessage>
+                    ) : (
+                      <SacredAssistantMessage
+                        testId={`message-${message.role}-${index}`}
+                        showDivider={index < displayMessages.length - 1 || !isStreaming}
+                      >
+                        <ReactMarkdown components={markdownComponents}>{message.content}</ReactMarkdown>
+                      </SacredAssistantMessage>
+                    )}
                   </motion.div>
                 );
               })}
               {isStreaming && (messages.length === 0 || messages[messages.length - 1]?.role === "user" || messages[messages.length - 1]?.content === "") && (
                 <motion.div
                   key="typing-indicator"
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="flex justify-start"
                 >
-                  <div className="bg-muted rounded-2xl px-4 py-3">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{t.consultingBigGuy}</span>
-                    </div>
-                  </div>
+                  <SacredThinkingBubble label={t.consultingBigGuy} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1214,10 +1205,10 @@ export default function PastorChat() {
       {activeTab === "chat" && (
       <div 
         ref={footerRef}
-        className="fixed left-0 right-0 p-4 bg-card border-t border-border"
+        className="fixed left-0 right-0 px-4 pt-3 bg-gradient-to-t from-background via-background/95 to-background/70 backdrop-blur-sm"
         style={{ 
           bottom: isNative ? getBottomNavOffset() : "0",
-          paddingBottom: isNative ? "16px" : `calc(${getBottomInset()} + 16px)` 
+          paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 14px)` 
         }}
       >
         <div className="w-full max-w-3xl mx-auto">
@@ -1249,12 +1240,12 @@ export default function PastorChat() {
               )}
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2">
               {messageLimit > 0 && messageCount >= Math.floor(messageLimit * 0.8) && !isLimitReached && (
-                <div className={`text-xs text-center py-1 px-2 rounded ${
+                <div className={`text-xs text-center py-1 px-2 rounded-full ${
                   messageCount >= Math.floor(messageLimit * 0.9)
-                    ? 'text-red-500 bg-red-500/10'
-                    : 'text-amber-500 bg-amber-500/10'
+                    ? 'text-red-600 bg-red-500/10'
+                    : 'text-[#87652e] bg-[#b8860b]/10'
                 }`} data-testid="text-usage-warning">
                   {messageCount >= Math.floor(messageLimit * 0.9)
                     ? (resetType === 'daily' ? t.dailyResetMessage : t.monthlyResetMessage)
@@ -1262,47 +1253,38 @@ export default function PastorChat() {
                   }
                 </div>
               )}
-              <Textarea
+              <SacredChatComposer
                 ref={inputRef}
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
+                onChange={setInput}
+                onSend={sendMessage}
                 placeholder={t.askAnything}
-                className="min-h-[60px] resize-none w-full text-foreground"
                 disabled={isStreaming}
-                data-testid="input-message"
+                inputTestId="input-message"
+                sendTestId="button-send"
+                trailingSlot={
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        className="w-10 h-10 flex items-center justify-center rounded-full text-[#8c8474] hover:text-[#4a4439] hover:bg-[#e5d8bb]/35 transition-colors flex-shrink-0"
+                        data-testid="button-chat-menu-footer"
+                        aria-label="Chat options"
+                      >
+                        <MoreVertical className="w-5 h-5" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-40 z-[200]">
+                      <DropdownMenuItem
+                        onClick={startNewChat}
+                        data-testid="menu-clear-chat"
+                      >
+                        <RefreshCw className="w-4 h-4 mr-2" />
+                        {t.startNewChat}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                }
               />
-              <div className="flex items-center gap-1">
-                <Button
-                  onClick={sendMessage}
-                  disabled={!input.trim() || isStreaming}
-                  className="flex-1 bg-[#b8860b] hover:bg-[#9a7209] text-white"
-                  data-testid="button-send"
-                >
-                  <Send className="w-4 h-4 mr-2" />
-                  {t.send}
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button
-                      className="p-1.5 hover:bg-muted rounded transition-colors"
-                      data-testid="button-chat-menu-footer"
-                      aria-label="Chat options"
-                    >
-                      <MoreVertical className="w-5 h-5 text-muted-foreground" />
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-40 z-[200]">
-                    <DropdownMenuItem
-                      onClick={startNewChat}
-                      data-testid="menu-clear-chat"
-                    >
-                      <RefreshCw className="w-4 h-4 mr-2" />
-                      {t.startNewChat}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
             </div>
           )}
         </div>
