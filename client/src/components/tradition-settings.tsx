@@ -66,7 +66,7 @@ export function TraditionSettings({ isAuthenticated }: Props) {
     setEditing(false);
     setOtherMode(false);
     setOtherText("");
-    toast({ title: "Tradition updated", description: `Brett will address you as ${next.personaTitle} Brett.` });
+    toast({ title: "Tradition updated", description: `You'll now chat with ${next.personaTitle} John.` });
   }, [isAuthenticated, toast]);
 
   const handleChoice = useCallback((choice: Choice) => {
@@ -116,7 +116,7 @@ export function TraditionSettings({ isAuthenticated }: Props) {
           Tradition
         </CardTitle>
         <CardDescription>
-          Personalizes how Brett addresses you and which tradition flavors his answers.
+          Personalizes John's title and which tradition flavors his answers.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -129,7 +129,7 @@ export function TraditionSettings({ isAuthenticated }: Props) {
                 {profile ? profile.tradition : "Not set"}
               </div>
               <div className="text-xs text-muted-foreground">
-                {profile ? `Addressed as ${profile.personaTitle} Brett` : "Pick one to personalize Brett"}
+                {profile ? `Chatting with ${profile.personaTitle} John` : "Pick one to personalize John"}
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={() => setEditing(true)} data-testid="button-edit-tradition">

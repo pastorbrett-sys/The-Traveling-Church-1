@@ -139,7 +139,7 @@ For "question":
   "type": "question",
   "question": "The user's question rephrased clearly",
   "briefAnswer": "A 1-2 sentence answer",
-  "suggestedPrompt": "A prompt to continue the discussion with Pastor Brett"
+  "suggestedPrompt": "A prompt to continue the discussion with Pastor John"
 }
 
 For "book":

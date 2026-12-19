@@ -1607,7 +1607,7 @@ Reference: ${verseRef} (${translation})`;
                             >
                               <div className="flex items-center gap-2 mb-2">
                                 <MessageCircle className="w-4 h-4 text-blue-500" />
-                                <span className="font-medium text-sm">Ask Pastor Brett</span>
+                                <span className="font-medium text-sm">Ask Pastor John</span>
                               </div>
                               <p className="text-sm font-medium mb-1">{(result as SmartSearchResultQuestion).question}</p>
                               <p className="text-sm text-muted-foreground mb-2">{(result as SmartSearchResultQuestion).briefAnswer}</p>

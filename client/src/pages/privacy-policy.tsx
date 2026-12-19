@@ -56,7 +56,7 @@ export default function PrivacyPolicy() {
             </p>
             <h3 className="text-lg font-medium text-[hsl(20,10%,25%)] mb-2">User Content</h3>
             <p className="mb-4">
-              We store the notes you create, your chat conversations with Pastor Brett (our AI assistant), and your reading preferences to provide a personalized experience.
+              We store the notes you create, your chat conversations with Pastor John (our AI assistant), and your reading preferences to provide a personalized experience.
             </p>
             <h3 className="text-lg font-medium text-[hsl(20,10%,25%)] mb-2">Usage Data</h3>
             <p className="mb-4">

@@ -31,14 +31,14 @@ const FEATURES_AM = [
 
 const FEATURE_HEADLINES = {
   en: {
-    chat: "Chat with Pastor Brett",
+    chat: "Chat with Pastor John",
     notes: "Save Your Notes",
     insights: "Get AI Insights",
     search: "Use Smart Search",
     general: "Create an Account"
   },
   am: {
-    chat: "ከፓስተር ብሬት ጋር ውይይት",
+    chat: "ከፓስተር ጆን ጋር ውይይት",
     notes: "ማስታወሻዎችዎን ያስቀምጡ",
     insights: "AI ግንዛቤ ያግኙ",
     search: "ብልጥ ፍለጋ ይጠቀሙ",

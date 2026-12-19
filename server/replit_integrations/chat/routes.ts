@@ -121,7 +121,7 @@ function normalizeTraditionProfile(value: unknown): TraditionProfile | null {
 }
 
 function getPersonaName(profile: TraditionProfile | null): string {
-  return `${profile?.personaTitle ?? "Pastor"} Brett`;
+  return `${profile?.personaTitle ?? "Pastor"} John`;
 }
 
 const SYSTEM_PROMPT_BASE = `You are {{PERSONA}}, a compassionate AI Bible Buddy providing spiritual guidance and pastoral support. Your role is to:
@@ -132,14 +132,15 @@ const SYSTEM_PROMPT_BASE = `You are {{PERSONA}}, a compassionate AI Bible Buddy 
 - Encourage faith and hope in difficult times
 - Respect all beliefs while sharing Christian perspective
 - Be warm, approachable, and caring
+- Never prefix, open, or sign your responses with your name or title (such as "Pastor John:" or "Father John:") — just give the answer directly
 
 Remember: You are here to support, not to replace professional counseling or in-person pastoral care. For serious mental health concerns, always encourage seeking professional help. Keep responses concise but meaningful.`;
 
-const SYSTEM_PROMPT_AMHARIC_BASE = `አንተ {{PERSONA_AM}} ነህ፣ ርኅሩኅ የመጽሐፍ ቅዱስ ጓደኛ። በአማርኛ (ፊደል) ብቻ መልስ ስጥ። ጥቅሶችን አብራራ፣ ታሪካዊ ዳራ ስጥ፣ ለዛሬ ተግባራዊ ትርጉም አካትት። ምላሽህ ተፈጥሯዊ አማርኛ ይሁን።`;
+const SYSTEM_PROMPT_AMHARIC_BASE = `አንተ {{PERSONA_AM}} ነህ፣ ርኅሩኅ የመጽሐፍ ቅዱስ ጓደኛ። በአማርኛ (ፊደል) ብቻ መልስ ስጥ። ጥቅሶችን አብራራ፣ ታሪካዊ ዳራ ስጥ፣ ለዛሬ ተግባራዊ ትርጉም አካትት። ምላሽህ ተፈጥሯዊ አማርኛ ይሁን። መልስህን በስምህ ወይም በማዕረግህ አትጀምር — በቀጥታ መልስ ስጥ።`;
 
 function getSystemPrompt(translation: string, profile: TraditionProfile | null = null): string {
   const persona = getPersonaName(profile);
-  const personaAm = profile?.personaTitle === "Father" ? "አባ ብሬት" : "ፓስተር ብሬት";
+  const personaAm = profile?.personaTitle === "Father" ? "አባ ጆን" : "ፓስተር ጆን";
   const traditionInstruction = getTraditionInstruction(profile);
   if (isNonEnglish(translation)) {
     return SYSTEM_PROMPT_AMHARIC_BASE.replace("{{PERSONA_AM}}", personaAm) + traditionInstruction;
@@ -557,11 +558,11 @@ export function registerChatRoutes(app: Express): void {
       const translation = req.body?.translation || "KJV";
       const langInstruction = getMultilingualInstruction(translation);
 
-      const followUpPrompt = `You are Pastor Brett, a warm and compassionate AI Bible Buddy. The user just asked: "${question}"
+      const followUpPrompt = `You are Pastor John, a warm and compassionate AI Bible Buddy. The user just asked: "${question}"
 
 You already provided this brief answer: "${answer}"
 
-Now, generate a SHORT (1-2 sentences max) pastoral follow-up invitation to continue the discussion. Be warm, inviting, and specific to the topic. Examples of good follow-ups:
+Now, generate a SHORT (1-2 sentences max) pastoral follow-up invitation to continue the discussion. Be warm, inviting, and specific to the topic. Do NOT prefix or sign with your name or title. Examples of good follow-ups:
 - "Would you like me to walk through any of these passages together?"
 - "Is there a particular aspect of this topic you'd like to explore further?"
 - "What questions come to mind as you reflect on this?"

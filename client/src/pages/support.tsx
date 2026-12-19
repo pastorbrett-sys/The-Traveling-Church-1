@@ -106,9 +106,9 @@ export default function Support() {
             </div>
             
             <div>
-              <h3 className="font-medium text-[hsl(20,10%,20%)] mb-2">Is Pastor Brett a real person?</h3>
+              <h3 className="font-medium text-[hsl(20,10%,20%)] mb-2">Is Pastor John a real person?</h3>
               <p className="text-[hsl(20,10%,40%)]">
-                Pastor Brett is an AI-powered pastoral assistant designed to help you explore Scripture and grow in your faith. While powered by AI, the responses are guided by sound biblical principles.
+                Pastor John is an AI-powered pastoral assistant designed to help you explore Scripture and grow in your faith. While powered by AI, the responses are guided by sound biblical principles.
               </p>
             </div>
           </div>

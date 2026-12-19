@@ -67,16 +67,16 @@ function setStoredTradition(p: TraditionProfile): void {
 
 function getPersonaTitle(profile: TraditionProfile | null, translation: string): string {
   const isAmharic = isAmharicTranslation(translation);
-  if (profile?.personaTitle === "Father") return isAmharic ? "አባ ብሬት" : "Father Brett";
-  return isAmharic ? "ፓስተር ብሬት" : "Pastor Brett";
+  if (profile?.personaTitle === "Father") return isAmharic ? "አባ ጆን" : "Father John";
+  return isAmharic ? "ፓስተር ጆን" : "Pastor John";
 }
 
 // Localized UI text for Pastor Chat
 const chatUiText = {
   en: {
-    welcomeMessage: "Hey I'm Pastor Brett your AI Pastor. How can I help you?",
-    welcomeMessageFather: "Hey, I'm Father Brett, your AI companion for faith and Scripture. How can I help you?",
-    traditionPrompt: "Hey there! I'm Brett, your AI companion for faith and Scripture. To tailor how I address you, which tradition do you call home?",
+    welcomeMessage: "Hey I'm Pastor John your AI Pastor. How can I help you?",
+    welcomeMessageFather: "Hey, I'm Father John, your AI companion for faith and Scripture. How can I help you?",
+    traditionPrompt: "Hey there! I'm John, your AI companion for faith and Scripture. To tailor how I address you, which tradition do you call home?",
     traditionProtestant: "Protestant",
     traditionCatholic: "Catholic",
     traditionOrthodox: "Orthodox",
@@ -85,14 +85,14 @@ const chatUiText = {
     traditionOtherPlaceholder: "Type your tradition (e.g. Anglican, Coptic, Reformed Baptist)…",
     traditionOtherSubmit: "Continue",
     traditionClassifying: "Got it, setting that up…",
-    pastorBrett: "Pastor Brett",
-    askAnything: "Ask Pastor Brett anything...",
+    pastorBrett: "Pastor John",
+    askAnything: "Ask Pastor John anything...",
     send: "Send",
     chatTab: "Chat",
     bibleTab: "Bible",
     startNewChat: "Start new chat",
     signInRequired: "Sign in Required",
-    signInToChat: "Sign in to chat with Pastor Brett",
+    signInToChat: "Sign in to chat with Pastor John",
     signIn: "Sign In",
     messageLimitReached: "Message Limit Reached",
     messageLimitDesc: "You've reached your daily message limit.",
@@ -113,9 +113,9 @@ const chatUiText = {
     quickAnything: "Something else",
   },
   am: {
-    welcomeMessage: "ሰላም! እኔ ፓስተር ብሬት ነኝ፣ የእርስዎ AI ፓስተር። እንዴት ልረዳዎት?",
-    welcomeMessageFather: "ሰላም! እኔ አባ ብሬት ነኝ፣ የእምነት እና የቅዱሳት መጻሕፍት AI አጋርዎ። እንዴት ልረዳዎት?",
-    traditionPrompt: "ሰላም! እኔ ብሬት ነኝ፣ የእምነትና የቅዱሳት መጻሕፍት AI አጋርዎ። እንዴት እንደምጠራዎት ለማወቅ፣ የትኛውን ወግ ይከተላሉ?",
+    welcomeMessage: "ሰላም! እኔ ፓስተር ጆን ነኝ፣ የእርስዎ AI ፓስተር። እንዴት ልረዳዎት?",
+    welcomeMessageFather: "ሰላም! እኔ አባ ጆን ነኝ፣ የእምነት እና የቅዱሳት መጻሕፍት AI አጋርዎ። እንዴት ልረዳዎት?",
+    traditionPrompt: "ሰላም! እኔ ጆን ነኝ፣ የእምነትና የቅዱሳት መጻሕፍት AI አጋርዎ። እንዴት እንደምጠራዎት ለማወቅ፣ የትኛውን ወግ ይከተላሉ?",
     traditionProtestant: "ፕሮቴስታንት",
     traditionCatholic: "ካቶሊክ",
     traditionOrthodox: "ኦርቶዶክስ",
@@ -124,14 +124,14 @@ const chatUiText = {
     traditionOtherPlaceholder: "የራስዎን ወግ ይጻፉ (ለምሳሌ አንግሊካን፣ ኮፕቲክ)…",
     traditionOtherSubmit: "ቀጥል",
     traditionClassifying: "በማዘጋጀት ላይ…",
-    pastorBrett: "ፓስተር ብሬት",
-    askAnything: "ፓስተር ብሬትን ማንኛውንም ነገር ይጠይቁ...",
+    pastorBrett: "ፓስተር ጆን",
+    askAnything: "ፓስተር ጆንን ማንኛውንም ነገር ይጠይቁ...",
     send: "ላክ",
     chatTab: "ውይይት",
     bibleTab: "መጽሐፍ ቅዱስ",
     startNewChat: "አዲስ ውይይት ጀምር",
     signInRequired: "መግባት ያስፈልጋል",
-    signInToChat: "ከፓስተር ብሬት ጋር ለመወያየት ይግቡ",
+    signInToChat: "ከፓስተር ጆን ጋር ለመወያየት ይግቡ",
     signIn: "ግባ",
     messageLimitReached: "የመልዕክት ገደብ ደርሷል",
     messageLimitDesc: "የዕለት የመልዕክት ገደብዎን ደርሰዋል።",
@@ -789,7 +789,7 @@ export default function PastorChat() {
 
   const systemPrompt: ChatMessage = {
     role: "assistant",
-    content: "Hey there! I'm Pastor Brett, your AI Bible Buddy. Ask me anything about faith, scripture, or life!"
+    content: "Hey there! I'm Pastor John, your AI Bible Buddy. Ask me anything about faith, scripture, or life!"
   };
 
   // Measure footer height dynamically - re-run when activeTab changes

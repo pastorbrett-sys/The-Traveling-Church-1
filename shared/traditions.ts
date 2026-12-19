@@ -28,7 +28,7 @@ export const PRESET_TRADITIONS: Record<"protestant" | "catholic" | "orthodox" | 
 export function getTraditionInstruction(profile: TraditionProfile | null): string {
   if (!profile) return "";
   const { traditionCategory, personaTitle, tradition } = profile;
-  const intro = `\n\nThe user identifies with the "${tradition}" tradition. Address yourself as "${personaTitle} Brett".`;
+  const intro = `\n\nThe user identifies with the "${tradition}" tradition. Your persona name (only if directly asked who you are) is "${personaTitle} John" — do NOT prefix, open, or sign your responses with "${personaTitle} John" or any title; just give the answer directly.`;
   switch (traditionCategory) {
     case "catholic":
       return `${intro} Flavor responses with the Catholic tradition: cite the Catechism of the Catholic Church when relevant, reference Church Fathers (Augustine, Aquinas, Jerome), the Magisterium, sacred Tradition alongside Scripture, the seven sacraments, the communion of saints, and Marian devotion where appropriate. Use the Catholic biblical canon (including the deuterocanonical books). Be respectful of papal teaching.`;
