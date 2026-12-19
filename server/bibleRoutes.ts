@@ -237,7 +237,7 @@ router.post("/smart-search", isAuthenticated, async (req: any, res) => {
           { role: "user", content: query.trim() }
         ],
         max_completion_tokens: 2000,
-        reasoning_effort: "minimal",
+        reasoning_effort: "low",
       });
       responseText = completion.choices[0]?.message?.content?.trim() || "{}";
     }
@@ -553,7 +553,7 @@ Be engaging and accessible, avoiding overly academic language. Make it interesti
             { role: "user", content: question }
           ],
           max_completion_tokens: 800,
-          reasoning_effort: "minimal",
+          reasoning_effort: "none",
         }),
         aiClient.chat.completions.create({
           model: aiModel,
@@ -562,7 +562,7 @@ Be engaging and accessible, avoiding overly academic language. Make it interesti
             { role: "user", content: `Generate a follow-up question for someone who just read a synopsis of ${bookName}.` }
           ],
           max_completion_tokens: 400,
-          reasoning_effort: "minimal",
+          reasoning_effort: "none",
         })
       ]);
       synopsis = synopsisCompletion.choices[0]?.message?.content || "Unable to generate synopsis at this time.";

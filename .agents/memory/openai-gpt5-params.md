@@ -1,18 +1,22 @@
 ---
-name: GPT-5 model params on Replit AI integration
-description: Required parameter changes when using gpt-5 / gpt-5-mini via the Replit OpenAI integration
+name: GPT-6 model params on Replit AI integration
+description: Required parameter constraints for gpt-6-luna and gpt-6.1-sol via the Replit OpenAI integration
 ---
 
-# GPT-5 family parameter constraints (Replit AI integration)
+# GPT-6 family parameter constraints (Replit AI integration)
 
-When using `gpt-5` / `gpt-5-mini` through `AI_INTEGRATIONS_OPENAI_*` (the Replit OpenAI integration), these are hard requirements — verified live, not guesses:
+`gpt-5` and `gpt-5-mini` were retired on the Replit OpenAI integration (HTTP 400 `UNSUPPORTED_MODEL`). Current active models and their live-verified parameter rules:
 
-- **`temperature` must be omitted** (only the default `1` is accepted). Any other value → HTTP 400 `Unsupported value: 'temperature'`.
-- **Use `max_completion_tokens`, not `max_tokens`.**
-- **Reasoning tokens count against `max_completion_tokens`.** With default reasoning effort, a small budget (e.g. 50–200) gets entirely consumed by hidden reasoning and the call returns an **empty string** (no error). 
+- **`gpt-6-luna`** (chat, insights, synopsis, follow-ups, tradition classifier):
+  - Does **not** accept `reasoning_effort: "minimal"` (HTTP 400).
+  - Supported `reasoning_effort` values: `'none'`, `'low'`, `'medium'`, `'high'`, `'xhigh'`.
+  - Use **`reasoning_effort: "none"`** + `max_completion_tokens` for fast, low-latency streaming and short JSON outputs.
+- **`gpt-6.1-sol`** (Smart Search, weekly verse selection):
+  - Does **not** accept `reasoning_effort: "minimal"` or `"none"` (HTTP 400).
+  - Supported `reasoning_effort` values: `'low'`, `'medium'`, `'high'`, `'xhigh'`.
+  - Use **`reasoning_effort: "low"`** + `max_completion_tokens` with headroom for reasoning tokens.
+- Keep `temperature` omitted and use `max_completion_tokens` (not `max_tokens`).
 
-**Why:** GPT-5 are reasoning models; gpt-4o was not. A naive model-string swap silently breaks short-output calls and 400s on any non-default temperature.
+**Why:** Switching model IDs without updating `reasoning_effort` causes every OpenAI call to fail with HTTP 400 `unsupported_value`.
 
-**How to apply:** For latency-sensitive / short-output calls (chat streaming, classification, synopsis, follow-up questions, verse selection), add `reasoning_effort: "minimal"` AND give `max_completion_tokens` headroom above the expected output. `response_format: { type: "json_object" }` works fine combined with `reasoning_effort: "minimal"`.
-
-This app's English AI paths route through `getChatModel`→`gpt-5-mini` and `getSearchModel`→`gpt-5` in `server/aiRouter.ts`; non-English stays on `gemini-2.5-flash`. Gemini calls keep their own `temperature`/`maxTokens` (handled by the gemini helper, unaffected).
+**How to apply:** English AI paths route through `getChatModel`→`gpt-6-luna` and `getSearchModel`→`gpt-6.1-sol` in `server/aiRouter.ts`; non-English (Amharic) remains on `gemini-2.5-flash`.

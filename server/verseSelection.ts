@@ -104,7 +104,7 @@ export async function selectVerseOfTheWeek(): Promise<SelectedVerse> {
 
   try {
     const response = await openai.chat.completions.create({
-      model: 'gpt-5',
+      model: 'gpt-6.1-sol',
       messages: [{
         role: 'system',
         content: `You are a Bible verse selector for a weekly notification feature. Select ONE uplifting, encouraging Bible verse that fits the theme provided.
@@ -131,7 +131,7 @@ Respond ONLY with valid JSON in this exact format:
       }],
       response_format: { type: 'json_object' },
       max_completion_tokens: 800,
-      reasoning_effort: 'minimal',
+      reasoning_effort: 'low',
     });
 
     const content = response.choices[0].message.content;

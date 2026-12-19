@@ -392,7 +392,7 @@ export function registerChatRoutes(app: Express): void {
           messages: chatMessages,
           stream: true,
           max_completion_tokens: 2048,
-          reasoning_effort: "minimal",
+          reasoning_effort: "none",
         });
 
         for await (const chunk of stream) {
@@ -477,7 +477,7 @@ export function registerChatRoutes(app: Express): void {
           messages: chatMessages,
           stream: true,
           max_completion_tokens: 2048,
-          reasoning_effort: "minimal",
+          reasoning_effort: "none",
         });
 
         for await (const chunk of stream) {
@@ -588,7 +588,7 @@ Generate ONLY the follow-up question/invitation, nothing else.${langInstruction}
           messages: [{ role: "user", content: followUpPrompt }],
           stream: true,
           max_completion_tokens: 600,
-          reasoning_effort: "minimal",
+          reasoning_effort: "none",
         });
 
         for await (const chunk of stream) {

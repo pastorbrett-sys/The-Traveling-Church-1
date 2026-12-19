@@ -23,11 +23,11 @@ export function getAIClient(translation: string): OpenAI {
 }
 
 export function getChatModel(translation: string): string {
-  return isNonEnglish(translation) ? "gemini-2.5-flash" : "gpt-5-mini";
+  return isNonEnglish(translation) ? "gemini-2.5-flash" : "gpt-6-luna";
 }
 
 export function getSearchModel(translation: string): string {
-  return isNonEnglish(translation) ? "gemini-2.5-flash" : "gpt-5";
+  return isNonEnglish(translation) ? "gemini-2.5-flash" : "gpt-6.1-sol";
 }
 
 export function getMultilingualInstruction(translation: string): string {
