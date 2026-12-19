@@ -2200,7 +2200,7 @@ Reference: ${verseRef} (${translation})`;
             </div>
 
             <div 
-              className="fixed left-0 right-0 px-4 pt-3 bg-gradient-to-t from-background via-background/95 to-background/70 backdrop-blur-sm"
+              className="fixed left-0 right-0 px-4 pt-3 bg-white shadow-[0_-4px_16px_rgba(48,45,38,0.06)]"
               style={{ 
                 bottom: isNative ? getBottomNavOffset() : "0",
                 paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 14px)` 
@@ -2312,7 +2312,7 @@ Reference: ${verseRef} (${translation})`;
             </div>
 
             <div 
-              className="fixed left-0 right-0 px-4 pt-3 bg-gradient-to-t from-background via-background/95 to-background/70 backdrop-blur-sm"
+              className="fixed left-0 right-0 px-4 pt-3 bg-white shadow-[0_-4px_16px_rgba(48,45,38,0.06)]"
               style={{ 
                 bottom: isNative ? getBottomNavOffset() : "0",
                 paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 14px)` 

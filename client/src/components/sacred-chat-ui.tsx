@@ -121,7 +121,7 @@ export const SacredChatComposer = forwardRef<HTMLTextAreaElement, SacredChatComp
     return (
       <div className="w-full">
         <div className="flex items-center gap-2">
-          <div className="flex-1 flex items-end gap-2 pl-4 pr-1.5 py-1.5 min-h-[50px] border border-[#d7cdb9] focus-within:border-[#b89b60] rounded-[26px] bg-[#fcf9f2]/90 shadow-[0_5px_20px_rgba(83,66,35,0.045)] transition-colors">
+          <div className="flex-1 flex items-end gap-2 pl-4 pr-1.5 py-1.5 min-h-[50px] border border-[#e2dac8] focus-within:border-[#b89b60] rounded-[26px] bg-[#f7f3ea] transition-colors">
             <textarea
               ref={ref}
               rows={1}
