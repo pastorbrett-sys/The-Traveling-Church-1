@@ -1058,7 +1058,7 @@ export default function PastorChat() {
 
       {/* Tab Toggle - only shown in web mode (native uses bottom tab bar) */}
       {!isNative && (
-        <div className="flex-shrink-0 bg-background w-full max-w-3xl mx-auto px-4 pt-5 pb-1 relative z-0">
+        <div className="flex-shrink-0 bg-background w-full max-w-3xl mx-auto px-4 pt-5 pb-4 sm:pb-1 relative z-0">
           <div className="flex items-center justify-between">
             <div className="inline-flex p-1 rounded-lg bg-muted">
               <button
@@ -1129,10 +1129,10 @@ export default function PastorChat() {
 
       {/* Scrollable content area */}
       <div ref={scrollContainerRef} className="flex-1 overflow-y-auto bg-background" style={{ overscrollBehavior: "none" }}>
+        {/* On mobile web, 12px of the original content padding now stays with the toggle. */}
         <div 
-          className={`w-full max-w-3xl mx-auto px-4 min-h-full ${activeTab === "bible" ? "" : "hidden"}`}
+          className={`w-full max-w-3xl mx-auto px-4 min-h-full ${isNative ? "pt-6" : "pt-[5px] sm:pt-[17px]"} ${activeTab === "bible" ? "" : "hidden"}`}
           style={{ 
-            paddingTop: isNative ? '24px' : '17px',
             paddingBottom: isNative ? `calc(${getBottomNavOffset()} + 16px)` : undefined
           }}
         >
@@ -1152,7 +1152,7 @@ export default function PastorChat() {
         <div className={activeTab === "chat" ? "" : "hidden"}>
           <div className="w-full max-w-3xl mx-auto px-4" style={{ paddingBottom: isNative ? `calc(${footerHeight + 64}px + env(safe-area-inset-bottom, 0px))` : `${footerHeight}px` }}>
             {/* Messages area */}
-            <div ref={scrollAreaRef} className={`space-y-6 ${isNative ? 'pt-6' : 'pt-4'}`}>
+            <div ref={scrollAreaRef} className={`space-y-6 ${isNative ? 'pt-6' : 'pt-1 sm:pt-4'}`}>
             <AnimatePresence mode="popLayout">
               {displayMessages.map((message, index) => {
                 const isWelcomeMessage = index === 0 && messages.length === 0 && message.role === "assistant";
