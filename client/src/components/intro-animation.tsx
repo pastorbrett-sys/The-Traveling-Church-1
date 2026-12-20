@@ -107,6 +107,7 @@ export function IntroAnimation({ onComplete }: IntroAnimationProps) {
         ref={videoRef}
         autoPlay
         muted
+        onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
         playsInline
         webkit-playsinline="true"
         onEnded={handleVideoEnd}

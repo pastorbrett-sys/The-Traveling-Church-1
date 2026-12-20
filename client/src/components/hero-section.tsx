@@ -63,6 +63,7 @@ export default function HeroSection() {
         autoPlay
         loop
         muted
+        onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
         playsInline
         className="absolute inset-0 w-full h-full object-cover"
         data-testid="video-hero"

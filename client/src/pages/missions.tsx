@@ -69,6 +69,7 @@ export default function Missions() {
             autoPlay
             loop
             muted
+            onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
             playsInline
             preload="auto"
             className="w-full h-full object-cover"

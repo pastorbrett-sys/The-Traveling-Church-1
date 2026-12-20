@@ -92,6 +92,7 @@ export default function ProgramDetail() {
                   className="w-full h-full object-cover block"
                   autoPlay
                   muted
+                  onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
                   loop
                   playsInline
                   preload="metadata"

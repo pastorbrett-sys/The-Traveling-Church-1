@@ -193,6 +193,8 @@ export default function MissionThailand() {
               {videos.map((video, index) => (
                 <div key={index} className="relative" data-testid={`video-item-${index}`}>
                   <video
+                    muted
+                    onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
                     src={video.src}
                     controls
                     preload="metadata"

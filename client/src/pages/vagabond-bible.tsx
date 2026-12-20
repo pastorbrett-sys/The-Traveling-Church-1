@@ -40,6 +40,7 @@ export default function VagabondBible() {
             <video
               autoPlay
               muted
+              onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
               loop
               playsInline
               preload="metadata"
@@ -155,6 +156,7 @@ export default function VagabondBible() {
           <video
             autoPlay
             muted
+            onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
             loop
             playsInline
             className="w-full h-full object-cover"

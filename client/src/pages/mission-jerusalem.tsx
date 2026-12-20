@@ -230,6 +230,8 @@ export default function MissionJerusalem() {
                 >
                   <div className="relative aspect-[9/16]">
                     <video
+                      muted
+                      onVolumeChange={(event) => { if (!event.currentTarget.muted) event.currentTarget.muted = true; }}
                       src={video.src}
                       controls
                       preload="metadata"
