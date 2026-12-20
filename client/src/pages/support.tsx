@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { ArrowLeft, Mail, MessageCircle, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import seaScrollLogo from "@assets/Sea Scroll Logo Black.svg";
+import seaScrollLogo from "@assets/sea-scroll-logo-black.svg";
 import travelingChurchLogo from "@assets/Traveling_Church_Logo_Black_Text_1766868484383.png";
 import { isVagabondBibleDomain } from "@/lib/host-detection";
 

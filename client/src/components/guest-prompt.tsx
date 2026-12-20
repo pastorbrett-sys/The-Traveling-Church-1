@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePlatform } from "@/contexts/platform-context";
 import { getBottomNavOffset } from "@/lib/native-spacing";
-import seaScrollDarkLogo from "@assets/Sea Scroll Logo Black.svg";
+import seaScrollDarkLogo from "@assets/sea-scroll-logo-black.svg";
 
 interface GuestPromptProps {
   featureDescription: string;

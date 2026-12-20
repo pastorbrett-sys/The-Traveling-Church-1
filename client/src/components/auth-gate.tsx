@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import seaScrollDarkLogo from "@assets/Sea Scroll Logo Black.svg";
+import seaScrollDarkLogo from "@assets/sea-scroll-logo-black.svg";
 
 interface AuthGateProps {
   children: React.ReactNode;

@@ -18,7 +18,7 @@ import {
   handleRedirectResult,
   logoutFirebase
 } from "@/lib/firebase";
-import vagabondLogoWhite from "@assets/Sea Scroll Logo White.svg";
+import vagabondLogoWhite from "@assets/sea-scroll-logo-white.svg";
 import { trackReferralSignup } from "@/hooks/use-referral";
 import { apiFetch } from "@/lib/queryClient";
 import { t } from "@/lib/i18n";

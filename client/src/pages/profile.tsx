@@ -26,7 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import vagabondLogo from "@assets/Sea Scroll Logo Black.svg";
+import vagabondLogo from "@assets/sea-scroll-logo-black.svg";
 import upgradeIcon from "@assets/Uppgrade_icon_1767730633674.png";
 import { NotificationSettings } from "@/components/notification-settings";
 import { TraditionSettings } from "@/components/tradition-settings";

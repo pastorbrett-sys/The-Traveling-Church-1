@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { usePlatform } from "@/contexts/platform-context";
 import { usePWAInstall } from "@/hooks/usePWAInstall";
-import seaScrollDarkLogo from "@assets/Sea Scroll Logo Black.svg";
+import seaScrollDarkLogo from "@assets/sea-scroll-logo-black.svg";
 import travelingChurchLogo from "@assets/Traveling_Church_Logo_Black_Text_1766868484383.png";
 import { isVagabondBibleDomain } from "@/lib/host-detection";
 

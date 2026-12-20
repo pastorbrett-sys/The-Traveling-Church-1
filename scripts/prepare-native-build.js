@@ -76,7 +76,14 @@ function cleanDuplicateFiles(baseDir) {
       const fullPath = path.join(dir, entry.name);
       if (entry.isDirectory()) {
         walk(fullPath);
-      } else if (/\s/.test(entry.name) || / \d+\./.test(entry.name)) {
+      } else if (entry.isFile()) {
+        // A numbered filename alone doesn't prove it's a Finder duplicate.
+        const match = entry.name.match(/^(.+) (?:[2-9]|[1-9]\d+)(\.[^.]+)$/);
+        if (!match) continue;
+        const original = path.join(dir, match[1] + match[2]);
+        const stats = fs.lstatSync(original, { throwIfNoEntry: false });
+        if (!stats?.isFile() || stats.size !== fs.statSync(fullPath).size) continue;
+        if (!fs.readFileSync(original).equals(fs.readFileSync(fullPath))) continue;
         console.log(`  ✗ Removing duplicate: ${fullPath}`);
         fs.unlinkSync(fullPath);
         count++;
@@ -88,7 +95,7 @@ function cleanDuplicateFiles(baseDir) {
   return count;
 }
 
-console.log('\n🧹 Cleaning macOS duplicate files (spaces in names)...\n');
+console.log('\n🧹 Cleaning identical numbered macOS duplicates...\n');
 
 const ANDROID_RES = 'android/app/src/main/res';
 const IOS_APP = 'ios/App/App';
