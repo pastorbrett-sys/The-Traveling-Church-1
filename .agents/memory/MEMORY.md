@@ -1,2 +1,3 @@
 - [GPT-6 model params on Replit AI integration](openai-gpt5-params.md) — `gpt-5`/`gpt-5-mini` are retired (400 UNSUPPORTED_MODEL); use `gpt-6-luna` (`reasoning_effort: "none"`) and `gpt-6.1-sol` (`reasoning_effort: "low"`).
 - [Firebase authorized domains](firebase-authorized-domains.md) — new web domains must be added to Firebase authorized domains or Google/Apple OAuth breaks there (no server logs; email/native still work).
+- [Native streaming](native-streaming.md) — CapacitorHttp buffers POST responses; use the original WebView fetch for incremental text.

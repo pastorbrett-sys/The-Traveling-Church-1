@@ -1,6 +1,7 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 import { Capacitor } from '@capacitor/core';
 import { getIdToken } from './firebase';
+import { fetchChatStream } from './chat-stream';
 
 // Production server URL for native apps
 const PRODUCTION_URL = 'https://vagabondbible.com';
@@ -53,6 +54,15 @@ export async function apiFetch(url: string, options?: RequestInit): Promise<Resp
   };
   
   return fetch(fullUrl, mergedOptions);
+}
+
+export async function chatStreamRequest(url: string, body: object): Promise<Response> {
+  return fetchChatStream(getApiUrl(url), {
+    method: "POST",
+    credentials: "include",
+    headers: { ...await getAuthHeaders(), "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify(body),
+  });
 }
 
 async function throwIfResNotOk(res: Response) {

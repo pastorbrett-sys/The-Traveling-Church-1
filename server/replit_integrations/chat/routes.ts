@@ -5,7 +5,7 @@ import { storage } from "../../storage";
 import { stripeStorage } from "../../stripeStorage";
 import { checkUsageLimit, incrementUsage } from "../../usageService";
 import { getAIClient, getChatModel, getMultilingualInstruction, isNonEnglish, geminiStreamContent } from "../../aiRouter";
-import { getUserTradition } from "../auth/storage";
+import type { User } from "@shared/schema";
 import { verifyFirebaseToken } from "../../firebaseAdmin";
 import { FEATURE_LIMITS, PRO_LIMITS_PREMIUM, PRO_LIMITS_EMERGING } from "@shared/schema";
 
@@ -74,36 +74,30 @@ async function getAuthenticatedUserId(req: any): Promise<string | null> {
   return null;
 }
 
-async function checkUserProStatusWithTier(req: any): Promise<{ isPro: boolean; pricingTier?: 'premium' | 'emerging' }> {
-  const userId = await getAuthenticatedUserId(req);
-  if (userId) {
+async function getProStatus(user?: User): Promise<{ isPro: boolean; pricingTier?: 'premium' | 'emerging' }> {
+  const pricingTier = (user?.pricingTier as 'premium' | 'emerging') || 'premium';
+  if (user?.stripeCustomerId) {
     try {
-      const user = await storage.getUser(userId);
-      if (user?.stripeCustomerId) {
-        const subscription = await stripeStorage.getCustomerSubscription(user.stripeCustomerId) as any;
-        if (subscription?.status === 'active' || subscription?.status === 'trialing') {
-          return { isPro: true, pricingTier: (user.pricingTier as 'premium' | 'emerging') || 'premium' };
-        }
-      }
-      if (user?.revenueCatEntitlement) {
-        const now = new Date();
-        const expiresAt = user.revenueCatExpiresAt;
-        if (!expiresAt || expiresAt > now) {
-          return { isPro: true, pricingTier: (user.pricingTier as 'premium' | 'emerging') || 'premium' };
-        }
+      const subscription = await stripeStorage.getCustomerSubscription(user.stripeCustomerId) as any;
+      if (subscription?.status === 'active' || subscription?.status === 'trialing') {
+        return { isPro: true, pricingTier };
       }
     } catch (error) {
       console.error("Error checking user pro status:", error);
     }
   }
+  if (user?.revenueCatEntitlement && (!user.revenueCatExpiresAt || user.revenueCatExpiresAt > new Date())) {
+    return { isPro: true, pricingTier };
+  }
   return { isPro: false };
 }
 
-async function checkUserProStatus(req: any): Promise<boolean> {
-  const result = await checkUserProStatusWithTier(req);
-  return result.isPro;
+function startStream(res: Response) {
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("X-Accel-Buffering", "no");
+  res.flushHeaders();
 }
-
 
 import { type TraditionProfile, isValidCategory, isValidPersonaTitle, getTraditionInstruction } from "@shared/traditions";
 
@@ -151,10 +145,6 @@ function getSystemPrompt(translation: string, profile: TraditionProfile | null =
 export function registerChatRoutes(app: Express): void {
   app.get("/api/chat/session-stats", async (req: Request, res: Response) => {
     const sessionId = getSessionId(req, res);
-    const proStatus = await checkUserProStatusWithTier(req);
-    const isSessionPro = isProSession(sessionId);
-    const isPro = proStatus.isPro || isSessionPro;
-    
     const authUserId = await getAuthenticatedUserId(req);
     if (!authUserId) {
       return res.status(401).json({
@@ -167,6 +157,8 @@ export function registerChatRoutes(app: Express): void {
     
     let messageCount = 0;
     const user = await storage.getUser(authUserId);
+    const proStatus = await getProStatus(user);
+    const isPro = proStatus.isPro || isProSession(sessionId);
     if (user) {
       const usageResult = await checkUsageLimit(user.id, "chat_message", isPro, proStatus.pricingTier);
       messageCount = usageResult.currentUsage;
@@ -224,6 +216,7 @@ export function registerChatRoutes(app: Express): void {
   });
 
   app.post("/api/conversations", async (req: Request, res: Response) => {
+    if (req.body?.streamFirstMessage === true) return sendMessage(req, res, true);
     try {
       const sessionId = getSessionId(req, res);
       const authUserId = await getAuthenticatedUserId(req);
@@ -241,7 +234,7 @@ export function registerChatRoutes(app: Express): void {
           return res.status(401).json({ error: "User not found" });
         }
         
-        const proStatus = await checkUserProStatusWithTier(req);
+        const proStatus = await getProStatus(user);
         const isPro = proStatus.isPro;
         
         const usageResult = await checkUsageLimit(user.id, "verse_insight", isPro, proStatus.pricingTier);
@@ -280,9 +273,11 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/conversations/:id/messages", async (req: Request, res: Response) => {
+  app.post("/api/conversations/:id/messages", (req: Request, res: Response) => sendMessage(req, res, false));
+
+  async function sendMessage(req: Request, res: Response, firstMessage: boolean) {
     try {
-      const conversationId = parseInt(req.params.id);
+      let conversationId = firstMessage ? 0 : parseInt(req.params.id);
       if (isNaN(conversationId)) {
         return res.status(400).json({ error: "Invalid conversation ID" });
       }
@@ -297,63 +292,37 @@ export function registerChatRoutes(app: Express): void {
       const sessionId = getSessionId(req, res);
       const authUserId = await getAuthenticatedUserId(req);
 
-      // Server-side fallback: if client didn't send a tradition (e.g. sync delay,
-      // older client), use the value persisted on the user's profile.
-      if (!tradition && authUserId) {
-        try {
-          tradition = await getUserTradition(authUserId);
-        } catch {}
-      }
-      
-      // Check if this is a feature-specific conversation (bypass chat limit for these)
-      const conversation = await chatStorage.getConversation(conversationId, sessionId, authUserId);
-      const isVerseInsight = conversation?.title?.startsWith("Insight:");
-      const isBookSynopsis = conversation?.title?.startsWith("Give me a short synopsis");
-      const isContinueDiscussion = conversation?.title?.startsWith("Discussion:");
-      const isFeatureConversation = isVerseInsight || isBookSynopsis || isContinueDiscussion;
-      
-      const proStatus = await checkUserProStatusWithTier(req);
-      const isSessionPro = isProSession(sessionId);
-      const isPro = proStatus.isPro || isSessionPro;
-      
-      if (!isFeatureConversation && !authUserId) {
-        return res.status(401).json({ 
-          error: "Authentication required",
-          code: "AUTH_REQUIRED"
-        });
-      }
-      
-      if (!isFeatureConversation && authUserId) {
-        const user = await storage.getUser(authUserId);
-        if (user) {
-          const usageResult = await checkUsageLimit(user.id, "chat_message", isPro, proStatus.pricingTier);
-          if (!usageResult.allowed) {
-            return res.status(429).json({ 
-              error: "Message limit reached", 
-              code: "LIMIT_REACHED",
-              feature: "chat_message",
-              messageCount: usageResult.currentUsage,
-              limit: usageResult.limit,
-              resetAt: usageResult.resetAt,
-              creditsRemaining: usageResult.creditsRemaining,
-              resetType: isPro ? 'daily' : 'monthly',
-            });
-          }
+      const conversation = firstMessage ? null : await chatStorage.getConversation(conversationId, sessionId, authUserId);
+      if (!firstMessage && !conversation) return res.status(404).json({ error: "Conversation not found" });
+      const isVerseInsight = conversation?.title.startsWith("Insight:");
+      const isFeatureConversation = isVerseInsight || conversation?.title.startsWith("Give me a short synopsis") || conversation?.title.startsWith("Discussion:");
+
+      // A single profile read covers tradition, subscription and quota identity.
+      const user = authUserId ? await storage.getUser(authUserId) : undefined;
+      tradition ??= normalizeTraditionProfile(user);
+      if (!isFeatureConversation) {
+        if (!user) return res.status(401).json({ error: "Authentication required", code: "AUTH_REQUIRED" });
+        const proStatus = await getProStatus(user);
+        const isPro = proStatus.isPro || isProSession(sessionId);
+        const usage = await checkUsageLimit(user.id, "chat_message", isPro, proStatus.pricingTier);
+        if (!usage.allowed) {
+          return res.status(429).json({
+            error: "Message limit reached", code: "LIMIT_REACHED", feature: "chat_message",
+            messageCount: usage.currentUsage, limit: usage.limit, resetAt: usage.resetAt,
+            creditsRemaining: usage.creditsRemaining, resetType: isPro ? 'daily' : 'monthly',
+          });
         }
-      }
-
-      if (!isFeatureConversation && authUserId) {
-        const user = await storage.getUser(authUserId);
-        if (user) {
-          await incrementUsage(user.id, "chat_message", isPro, proStatus.pricingTier);
+        if (firstMessage) {
+          // Reserve feature-specific title prefixes for the dedicated feature flows.
+          const title = content.trim().slice(0, 50).replace(/^(?=Insight:|Discussion:|Give me a short synopsis)/, "Chat: ");
+          conversationId = (await chatStorage.createConversation(title, sessionId, user.id)).id;
         }
+        await incrementUsage(user.id, "chat_message", isPro, proStatus.pricingTier);
       }
 
-      await chatStorage.createMessage(conversationId, "user", content.trim());
-
-      res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
-      res.setHeader("Connection", "keep-alive");
+      const saved = await chatStorage.createMessage(conversationId, "user", content.trim());
+      startStream(res);
+      if (firstMessage) res.write(`data: ${JSON.stringify({ conversationId })}\n\n`);
 
       const cacheKey = isVerseInsight ? getInsightCacheKey(content, translation) : null;
       const cachedResponse = cacheKey ? verseInsightCache.get(cacheKey) : null;
@@ -367,7 +336,7 @@ export function registerChatRoutes(app: Express): void {
         return;
       }
 
-      const messages = await chatStorage.getMessagesByConversation(conversationId);
+      const messages = firstMessage ? [saved] : await chatStorage.getMessagesByConversation(conversationId);
       const chatMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
         { role: "system", content: getSystemPrompt(translation, tradition) },
         ...messages.map((m) => ({
@@ -423,7 +392,7 @@ export function registerChatRoutes(app: Express): void {
         res.status(500).json({ error: "Failed to send message" });
       }
     }
-  });
+  }
 
   const guestMessageCounts = new Map<string, { count: number; firstSeen: number }>();
 
@@ -454,9 +423,7 @@ export function registerChatRoutes(app: Express): void {
         guestMessageCounts.set(sessionId, { count: 1, firstSeen: now });
       }
 
-      res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
-      res.setHeader("Connection", "keep-alive");
+      startStream(res);
 
       const chatMessages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
         { role: "system", content: getSystemPrompt(translation, tradition) },
@@ -571,9 +538,7 @@ Generate ONLY the follow-up question/invitation, nothing else.${langInstruction}
 
       const aiModel = getChatModel(translation);
 
-      res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
-      res.setHeader("Connection", "keep-alive");
+      startStream(res);
 
       let fullResponse = "";
 

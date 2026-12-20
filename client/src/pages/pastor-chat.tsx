@@ -30,7 +30,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { apiRequest, apiFetch, getApiUrl } from "@/lib/queryClient";
+import { readChatEvents } from "@/lib/chat-stream";
+import { apiRequest, apiFetch, chatStreamRequest } from "@/lib/queryClient";
 import { renderTextWithVerseLinks, type VerseRef } from "@/lib/verse-linker";
 import { setGlobalActiveTab, getGlobalActiveTab, subscribeToActiveTab } from "@/lib/active-tab-store";
 import { useAuth } from "@/hooks/use-auth";
@@ -635,7 +636,7 @@ export default function PastorChat() {
 
 
   // Fetch session stats from server (only for authenticated users)
-  const { data: sessionStats, refetch: refetchSessionStats } = useQuery<SessionStats>({
+  const { data: sessionStats } = useQuery<SessionStats>({
     queryKey: ["/api/chat/session-stats"],
     enabled: isAuthenticated,
     refetchOnWindowFocus: false,
@@ -664,7 +665,7 @@ export default function PastorChat() {
   useEffect(() => {
     if (!isAuthenticated) return; // Skip if not logged in
     if (seedQuestion && seedAnswer) return; // Skip restoration if we're seeding
-    if (conversations && conversations.length > 0 && !currentConversationId && !isNewChatMode) {
+    if (!isStreaming && conversations && conversations.length > 0 && !currentConversationId && !isNewChatMode) {
       const mostRecent = conversations[0]; // Already sorted by createdAt desc
       setCurrentConversationId(mostRecent.id);
       
@@ -684,7 +685,7 @@ export default function PastorChat() {
         })
         .catch(err => console.error("Failed to restore conversation:", err));
     }
-  }, [conversations, currentConversationId, isNewChatMode, seedQuestion, seedAnswer]);
+  }, [conversations, currentConversationId, isNewChatMode, seedQuestion, seedAnswer, isStreaming]);
 
   // Handle seeding conversation from Smart Search "Continue discussion"
   useEffect(() => {
@@ -725,51 +726,19 @@ export default function PastorChat() {
         // Only generate a follow-up if one wasn't provided
         if (!seedFollowUp) {
           setIsStreaming(true);
-          const followUpRes = await apiFetch(`/api/conversations/${convId}/follow-up`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question: seedQuestion, answer: seedAnswer }),
+          const followUpRes = await chatStreamRequest(`/api/conversations/${convId}/follow-up`, {
+            question: seedQuestion, answer: seedAnswer,
           });
-          
-          if (followUpRes.ok && followUpRes.body) {
-            const reader = followUpRes.body.getReader();
-            const decoder = new TextDecoder();
+          if (followUpRes.ok) {
             let followUpContent = "";
-            
-            // Add empty assistant message for the follow-up
-            setMessages(prev => [...prev, { role: "assistant", content: "" }]);
-            
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              
-              const chunk = decoder.decode(value);
-              const lines = chunk.split("\n");
-              
-              for (const line of lines) {
-                if (line.startsWith("data: ")) {
-                  try {
-                    const data = JSON.parse(line.slice(6));
-                    if (data.content) {
-                      followUpContent += data.content;
-                      setMessages(prev => {
-                        const newMessages = [...prev];
-                        newMessages[newMessages.length - 1] = {
-                          role: "assistant",
-                          content: followUpContent,
-                        };
-                        return newMessages;
-                      });
-                    }
-                  } catch (e) {
-                    if (e instanceof SyntaxError) continue;
-                  }
-                }
-              }
+            for await (const { content } of readChatEvents(followUpRes)) {
+              if (!content) continue;
+              followUpContent += content;
+              setMessages([...initialMessages, { role: "assistant", content: followUpContent }]);
             }
           }
         }
-        
+
         queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
         localStorage.removeItem("bibleBuddyChatCleared"); // Clear the "chat cleared" flag
         setHasSeeded(true);
@@ -880,32 +849,35 @@ export default function PastorChat() {
     }
 
     let convId = currentConversationId;
-    if (isAuthenticated && !convId) {
-      const res = await apiRequest("POST", "/api/conversations", { title: messageText.slice(0, 50) });
-      const newConv = await res.json();
-      convId = newConv.id;
-      setCurrentConversationId(convId);
+    const firstMessage = isAuthenticated && !convId;
+    const rememberConversation = (id: number) => {
+      if (!Number.isInteger(id) || id <= 0) throw new Error("Invalid conversation ID");
+      convId = id;
+      setCurrentConversationId(id);
       setIsNewChatMode(false);
       localStorage.removeItem("bibleBuddyChatCleared");
-      queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
-    }
+    };
 
-    const userMessage: ChatMessage = { role: "user", content: messageText };
-    const savedInput = messageText;
-    setMessages((prev) => [...prev, userMessage]);
+    setMessages((prev) => [...prev, { role: "user", content: messageText }]);
     if (!overrideText) setInput("");
     setIsStreaming(true);
 
-    const endpoint = isAuthenticated && convId
-      ? `/api/conversations/${convId}/messages`
-      : `/api/chat/guest`;
-
+    const payload = { content: messageText, translation: bibleTranslation, traditionProfile: tradition };
     try {
-      const response = await apiFetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: savedInput, translation: bibleTranslation, traditionProfile: tradition }),
-      });
+      let response: Response;
+      if (firstMessage) {
+        response = await chatStreamRequest("/api/conversations", {
+          ...payload, title: messageText.slice(0, 50), streamFirstMessage: true,
+        });
+        // The current published server only creates a conversation (201 JSON).
+        // Never retry an SSE request: it may already have counted the message.
+        if (response.status === 201 && response.headers.get("content-type")?.includes("application/json")) {
+          rememberConversation((await response.json()).id);
+          response = await chatStreamRequest(`/api/conversations/${convId}/messages`, payload);
+        }
+      } else {
+        response = await chatStreamRequest(isAuthenticated ? `/api/conversations/${convId}/messages` : "/api/chat/guest", payload);
+      }
 
       if (response.status === 402 || response.status === 429) {
         const errorData = await response.json();
@@ -920,48 +892,14 @@ export default function PastorChat() {
         throw new Error(`Server error: ${response.status}`);
       }
 
-      if (isAuthenticated) refetchSessionStats();
-
-      const reader = response.body?.getReader();
-      if (!reader) {
-        throw new Error("No response stream available");
-      }
-
-      const decoder = new TextDecoder();
       let assistantContent = "";
-
       setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value);
-        const lines = chunk.split("\n");
-
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            try {
-              const data = JSON.parse(line.slice(6));
-              if (data.error) {
-                throw new Error(data.error);
-              }
-              if (data.content) {
-                assistantContent += data.content;
-                setMessages((prev) => {
-                  const newMessages = [...prev];
-                  newMessages[newMessages.length - 1] = {
-                    role: "assistant",
-                    content: assistantContent,
-                  };
-                  return newMessages;
-                });
-              }
-            } catch (e) {
-              if (e instanceof SyntaxError) continue;
-              throw e;
-            }
-          }
-        }
+      for await (const event of readChatEvents(response)) {
+        if (firstMessage && event.conversationId) rememberConversation(event.conversationId);
+        if (!event.content) continue;
+        assistantContent += event.content;
+        const content = assistantContent;
+        setMessages((prev) => [...prev.slice(0, -1), { role: "assistant", content }]);
       }
 
       if (!assistantContent) {
@@ -992,7 +930,8 @@ export default function PastorChat() {
       });
     } finally {
       setIsStreaming(false);
-      queryClient.invalidateQueries({ queryKey: ["/api/conversations", convId] });
+      if (firstMessage && convId) queryClient.invalidateQueries({ queryKey: ["/api/conversations"] });
+      else if (convId) queryClient.invalidateQueries({ queryKey: ["/api/conversations", convId] });
       // Force refresh session stats to update message count in UI
       queryClient.invalidateQueries({ queryKey: ["/api/chat/session-stats"] });
       // Refocus input so user can keep typing
