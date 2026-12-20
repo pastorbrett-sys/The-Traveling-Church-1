@@ -12,7 +12,7 @@ export function SacredUserMessage({
   return (
     <div className="flex justify-end">
       <div
-        className="max-w-[85%] px-4 py-3 border border-transparent bg-[#986e00] text-white font-serif text-[14.5px] leading-[1.6] rounded-[18px] rounded-br-[4px] selectable-text"
+        className="max-w-[85%] px-4 py-3 border border-transparent bg-[#986e00] text-white font-sans text-[14.5px] leading-[1.6] rounded-[18px] rounded-br-[4px] selectable-text"
         data-testid={testId}
       >
         {children}
