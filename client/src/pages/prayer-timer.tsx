@@ -17,8 +17,9 @@ function SoundWaveIcon({ isActive }: { isActive: boolean }) {
           className="w-[3px] rounded-full"
           style={{
             background: isActive ? "white" : "rgba(255,255,255,0.6)",
-            height: isActive ? "100%" : "8px",
-            animation: isActive ? `soundWave 0.8s ease-in-out infinite ${i * 0.15}s` : "none",
+            height: "14px",
+            transform: "scaleY(0.5714)",
+            animation: isActive ? `soundWave 0.8s ease-in-out infinite ${i * 0.15}s both` : "none",
           }}
         />
       ))}
@@ -530,10 +531,10 @@ export default function PrayerTimer() {
         }
         @keyframes soundWave {
           0%, 100% {
-            height: 4px;
+            transform: scaleY(0.2857);
           }
           50% {
-            height: 14px;
+            transform: scaleY(1);
           }
         }
         @keyframes fadeSlideIn {

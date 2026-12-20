@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
-import { createPortal } from "react-dom";
+import { useState, useMemo, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from "react";
+import { createPortal, flushSync } from "react-dom";
 import { useLocation, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
@@ -975,12 +975,12 @@ const BibleReader = forwardRef<BibleReaderHandle, BibleReaderProps>(function Bib
     },
   });
 
-  const handleBookSelect = (book: BibleBook) => {
+  const handleBookSelect = useCallback((book: BibleBook) => {
     setSelectedBook(book);
     setSelectedChapter(1);
     setShowBookPicker(false);
     contentRef.current?.scrollTo(0, 0);
-  };
+  }, []);
 
   const handleChapterChange = (direction: "prev" | "next") => {
     if (!selectedBook) return;
@@ -1400,16 +1400,54 @@ Reference: ${verseRef} (${translation})`;
     }
   };
 
-  const groupedBooks = books?.reduce((acc, book) => {
-    // Ethiopian Orthodox (ETH/ETHE) uses different book ordering: OT is 1-54, NT is 55-81
-    // All other translations use standard Protestant ordering: OT is 1-39, NT is 40-66
-    const isEthiopianOrthodox = translation === "ETH" || translation === "ETHE";
-    const isOT = isEthiopianOrthodox ? book.bookid <= 54 : book.bookid <= 39;
-    const key = isOT ? t.oldTestament : t.newTestament;
-    if (!acc[key]) acc[key] = [];
-    acc[key].push(book);
-    return acc;
-  }, {} as Record<string, BibleBook[]>);
+  // Don't reconcile 66–81 book cards on the synchronous iOS focus or each keystroke.
+  const ios = platform === "ios";
+  const bookGrid = useMemo(() => {
+    const BookButton = ios ? "button" : motion.button;
+    const groupedBooks = books?.reduce((acc, book) => {
+      // Ethiopian Orthodox (ETH/ETHE) uses different book ordering: OT is 1-54, NT is 55-81
+      // All other translations use standard Protestant ordering: OT is 1-39, NT is 40-66
+      const isEthiopianOrthodox = translation === "ETH" || translation === "ETHE";
+      const isOT = isEthiopianOrthodox ? book.bookid <= 54 : book.bookid <= 39;
+      const key = isOT ? t.oldTestament : t.newTestament;
+      if (!acc[key]) acc[key] = [];
+      acc[key].push(book);
+      return acc;
+    }, {} as Record<string, BibleBook[]>);
+
+    return (
+      <>
+        {groupedBooks && Object.entries(groupedBooks).map(([testament, bookList], testamentIndex) => (
+          <motion.div
+            key={testament}
+            initial={{ opacity: 0, y: ios ? 0 : 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={ios ? { duration: 0.16, ease: "easeOut" } : { duration: 0.3, delay: testamentIndex * 0.1 }}
+          >
+            <h3 className="text-sm font-medium text-muted-foreground mb-3 select-none">{testament}</h3>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              {bookList.map((book, bookIndex) => (
+                <BookButton
+                  key={book.bookid}
+                  {...(ios ? {} : {
+                    initial: { opacity: 0 },
+                    animate: { opacity: 1 },
+                    transition: { duration: 0.2, delay: testamentIndex * 0.1 + Math.min(bookIndex * 0.015, 0.3) },
+                  })}
+                  onClick={() => handleBookSelect(book)}
+                  className="p-3 text-left rounded-lg border hover:bg-[#c08e00]/10 hover:border-[#c08e00]/30 active:bg-[#c08e00]/20 transition-colors select-none"
+                  data-testid={`book-${book.bookid}`}
+                >
+                  <p className="font-medium text-sm select-none">{book.name}</p>
+                  <p className="text-xs text-muted-foreground select-none">{book.chapters} {t.chapters}</p>
+                </BookButton>
+              ))}
+            </div>
+          </motion.div>
+        ))}
+      </>
+    );
+  }, [books, translation, t.oldTestament, t.newTestament, t.chapters, ios, handleBookSelect]);
 
   const handleSearchToggle = () => {
     if (!showSearch) {
@@ -1418,10 +1456,14 @@ Reference: ${verseRef} (${translation})`;
         setShowLoginPrompt(true);
         return;
       }
-      setShowSearch(true);
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 100);
+      // WKWebView must receive focus within the tap, not after an animation.
+      if (platform === "ios") {
+        flushSync(() => setShowSearch(true));
+        searchInputRef.current?.focus({ preventScroll: true });
+      } else {
+        setShowSearch(true);
+        setTimeout(() => searchInputRef.current?.focus(), 100);
+      }
     } else {
       setShowSearch(false);
       setSearchQuery("");
@@ -1431,6 +1473,48 @@ Reference: ${verseRef} (${translation})`;
   if (showBookPicker) {
     return (
       <div className="flex flex-col h-full bg-background">
+        {ios ? (
+          // Both states occupy the original 8 + 28 + 16px row plus its border.
+          // Keep the native caret stationary; only the label and opacity animate.
+          <div className="relative h-[53px] shrink-0 border-b">
+            <button
+              type="button"
+              disabled={showSearch}
+              aria-hidden={showSearch}
+              onClick={handleSearchToggle}
+              className={`absolute inset-0 flex items-center gap-2 px-4 pb-2 font-serif text-xl font-semibold motion-safe:transition-[opacity,transform] ease-out ${
+                showSearch ? "pointer-events-none -translate-x-2 opacity-0 duration-75" : "opacity-100 duration-150 motion-safe:delay-75"
+              }`}
+            >
+              <Search className="w-5 h-5 text-muted-foreground" />
+              {t.smartSearch}
+            </button>
+            <div
+              aria-hidden={!showSearch}
+              className={`absolute inset-0 flex items-center gap-2 px-4 motion-safe:transition-opacity ease-out ${
+                showSearch ? "opacity-100 duration-150 motion-safe:delay-75" : "pointer-events-none opacity-0 duration-75"
+              }`}
+            >
+              <div className="relative min-w-0 flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Input
+                  ref={searchInputRef}
+                  disabled={!showSearch}
+                  aria-label={t.smartSearch}
+                  placeholder={t.searchPlaceholder}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 md:text-base focus-visible:ring-[#c08e00]"
+                  data-testid="input-bible-search"
+                />
+              </div>
+              <Button variant="ghost" size="icon" disabled={!showSearch} aria-label={t.close}
+                className="h-9 w-9 shrink-0" onClick={handleSearchToggle} data-testid="button-close-search">
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        ) : (
         <div 
           className={`flex items-center justify-between pb-4 px-4 border-b overflow-hidden ${!showSearch ? "cursor-pointer hover:bg-muted/50 active:bg-muted transition-colors" : ""}`}
           style={{ paddingTop: '8px' }}
@@ -1512,12 +1596,13 @@ Reference: ${verseRef} (${translation})`;
             )}
           </AnimatePresence>
         </div>
+        )}
 
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-6" style={{ paddingBottom: isNative ? 'calc(40px + env(safe-area-inset-bottom, 0px))' : undefined }}>
             {showSearch && searchQuery.length >= 2 ? (
               <div className="space-y-4">
-                {isSmartSearching && (
+                {(isSmartSearching || (ios && !smartSearchResults && !searchLimitReached && searchQuery !== debouncedSearchQuery)) && (
                   <div className="flex flex-col items-center justify-center py-8 gap-3">
                     <Loader2 className="w-6 h-6 animate-spin text-[#c08e00]" />
                     <p className="text-sm text-muted-foreground">{t.searchingWithAI}</p>
@@ -1574,7 +1659,7 @@ Reference: ${verseRef} (${translation})`;
                           key={`${result.type}-${index}`}
                           initial={{ opacity: 0, y: 10 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: index * 0.05 }}
+                          transition={ios ? { duration: 0.18, delay: Math.min(index, 4) * 0.025, ease: "easeOut" } : { delay: index * 0.05 }}
                         >
                           {result.type === "verse" && (
                             <button
@@ -1713,34 +1798,7 @@ Reference: ${verseRef} (${translation})`;
                 )}
               </div>
             ) : (
-              <>
-                {groupedBooks && Object.entries(groupedBooks).map(([testament, bookList], testamentIndex) => (
-                  <motion.div 
-                    key={testament}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: testamentIndex * 0.1 }}
-                  >
-                    <h3 className="text-sm font-medium text-muted-foreground mb-3 select-none">{testament}</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {bookList.map((book, bookIndex) => (
-                        <motion.button
-                          key={book.bookid}
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          transition={{ duration: 0.2, delay: testamentIndex * 0.1 + Math.min(bookIndex * 0.015, 0.3) }}
-                          onClick={() => handleBookSelect(book)}
-                          className="p-3 text-left rounded-lg border hover:bg-[#c08e00]/10 hover:border-[#c08e00]/30 active:bg-[#c08e00]/20 transition-colors select-none"
-                          data-testid={`book-${book.bookid}`}
-                        >
-                          <p className="font-medium text-sm select-none">{book.name}</p>
-                          <p className="text-xs text-muted-foreground select-none">{book.chapters} {t.chapters}</p>
-                        </motion.button>
-                      ))}
-                    </div>
-                  </motion.div>
-                ))}
-              </>
+              bookGrid
             )}
           </div>
         </ScrollArea>
@@ -1949,9 +2007,9 @@ Reference: ${verseRef} (${translation})`;
             <motion.div 
               ref={verseAreaRef}
               className="space-y-1 pb-20 select-none"
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: ios ? 6 : 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, ease: "easeOut", delay: 0.1 }}
+              transition={{ duration: ios ? 0.2 : 0.35, ease: "easeOut", delay: ios ? 0 : 0.1 }}
               key={`${selectedBook?.name}-${selectedChapter}`}
             >
               {chapter?.verses.map((verse) => {
@@ -2005,10 +2063,10 @@ Reference: ${verseRef} (${translation})`;
         {hasSelection && (
           <motion.div
             key={footerKey}
-            initial={{ y: 100, opacity: 0 }}
+            initial={{ y: ios ? 16 : 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 100, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 500, damping: 35 }}
+            exit={{ y: ios ? 16 : 100, opacity: 0 }}
+            transition={ios ? { duration: 0.18, ease: "easeOut" } : { type: "spring", stiffness: 500, damping: 35 }}
             className="fixed left-0 right-0 border-t p-3 bg-background shadow-lg z-50"
             style={{ 
               bottom: isNative ? getBottomNavOffset() : "0",
@@ -2035,9 +2093,9 @@ Reference: ${verseRef} (${translation})`;
                 {/* Sparkles button - separate for onboarding tooltip ref */}
                 <motion.div
                   key={`${footerKey}-button-get-insight`}
-                  initial={{ scale: 0, opacity: 0 }}
+                  initial={{ scale: ios ? 0.94 : 0, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
-                  transition={{ 
+                  transition={ios ? { duration: 0.16, ease: "easeOut" } : {
                     delay: 0.1,
                     type: "spring",
                     stiffness: 400,
@@ -2086,9 +2144,9 @@ Reference: ${verseRef} (${translation})`;
                   return (
                   <motion.div
                     key={`${footerKey}-${item.testId}`}
-                    initial={{ scale: 0, opacity: 0 }}
+                    initial={{ scale: ios ? 0.94 : 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
-                    transition={{ 
+                    transition={ios ? { duration: 0.16, delay: (index + 1) * 0.015, ease: "easeOut" } : {
                       delay: 0.1 + (index + 1) * 0.06,
                       type: "spring",
                       stiffness: 400,

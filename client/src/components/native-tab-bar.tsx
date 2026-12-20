@@ -50,7 +50,7 @@ const tabs: TabItem[] = [
 ];
 
 export function NativeTabBar() {
-  const { isNative } = usePlatform();
+  const { isNative, platform } = usePlatform();
   const { user, isLoading: isAuthLoading } = useAuth();
   const [location, setLocation] = useLocation();
   const [tappedTab, setTappedTab] = useState<string | null>(null);
@@ -128,25 +128,23 @@ export function NativeTabBar() {
   
   const activeTabId = getActiveTabId();
   
-  const handleTabClick = async (tab: TabItem) => {
-    try {
-      await Haptics.impact({ style: ImpactStyle.Light });
-    } catch (e) {
-    }
-    
-    if ((tab.id === "notes" || tab.id === "profile") && !isAuthLoading && !user) {
+  const handleTabClick = (tab: TabItem) => {
+    // Navigation shouldn't wait for a round trip across the native bridge.
+    void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+    if (platform !== "ios") {
       setTappedTab(tab.id);
       setTimeout(() => setTappedTab(null), 300);
+    }
+
+    if ((tab.id === "notes" || tab.id === "profile") && !isAuthLoading && !user) {
       setShowLoginSheet(true);
       return;
     }
     
-    setTappedTab(tab.id);
     if (tab.id === "chat" || tab.id === "bible") {
       setGlobalActiveTab(tab.id);
     }
     setLocation(tab.href);
-    setTimeout(() => setTappedTab(null), 300);
   };
   
   return (
@@ -170,10 +168,15 @@ export function NativeTabBar() {
             <button
               key={tab.id}
               onClick={() => handleTabClick(tab)}
-              className="flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-colors select-none"
+              className="group flex flex-col items-center justify-center flex-1 h-full gap-0.5 transition-colors select-none"
               style={{ color: active ? '#b8860b' : 'rgba(255, 255, 255, 0.7)' }}
               data-testid={`tab-${tab.id}`}
             >
+              {platform === "ios" ? (
+                <div className="flex items-center justify-center motion-safe:transition-transform duration-150 ease-out motion-safe:group-active:scale-90">
+                  <Icon className={`w-5 h-5 ${active ? "stroke-[2.5px]" : ""}`} />
+                </div>
+              ) : (
               <motion.div
                 animate={isTapped ? {
                   scale: [1, 1.3, 0.95, 1.1, 1],
@@ -187,6 +190,7 @@ export function NativeTabBar() {
               >
                 <Icon className={`w-5 h-5 ${active ? "stroke-[2.5px]" : ""}`} />
               </motion.div>
+              )}
               <span className={`text-[10px] ${active ? "font-semibold" : "font-medium"}`}>
                 {labels[tab.labelKey]}
               </span>

@@ -835,32 +835,25 @@ export default function PastorChat() {
     return () => observer.disconnect();
   }, [activeTab, iosChat]);
 
-  // Helper function to scroll to bottom - scrolls the container to show newest messages
-  const scrollToBottom = () => {
-    requestAnimationFrame(() => {
-      if (scrollContainerRef.current) {
-        scrollContainerRef.current.scrollTop = scrollContainerRef.current.scrollHeight;
-      }
-    });
-  };
-
-  // Scroll to show newest messages just above the sticky footer
+  // Coalesce streamed chunks into one scroll per frame. Never scroll the
+  // Bible view for a chat response that's still streaming in the background.
+  const pendingScroll = useRef<number | null>(null);
   useEffect(() => {
-    scrollToBottom();
-  }, [messages]);
-
-  // Reset scroll position when switching tabs
-  useEffect(() => {
-    if (activeTab === "chat") {
-      setTimeout(scrollToBottom, 50);
-    } else if (activeTab === "bible") {
-      requestAnimationFrame(() => {
-        if (scrollContainerRef.current) {
-          scrollContainerRef.current.scrollTop = 0;
-        }
-      });
-    }
+    if (activeTab === "bible" && scrollContainerRef.current) scrollContainerRef.current.scrollTop = 0;
+    return () => {
+      if (pendingScroll.current !== null) cancelAnimationFrame(pendingScroll.current);
+      pendingScroll.current = null;
+    };
   }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== "chat" || pendingScroll.current !== null) return;
+    pendingScroll.current = requestAnimationFrame(() => {
+      pendingScroll.current = null;
+      const list = scrollContainerRef.current;
+      if (list) list.scrollTop = list.scrollHeight;
+    });
+  }, [activeTab, messages]);
 
   useEffect(() => {
     document.title = "AI Bible Buddy | The Traveling Church";
@@ -938,8 +931,6 @@ export default function PastorChat() {
       let assistantContent = "";
 
       setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
-      scrollToBottom();
-
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
@@ -964,8 +955,6 @@ export default function PastorChat() {
                   };
                   return newMessages;
                 });
-                // Scroll as content streams in
-                scrollToBottom();
               }
             } catch (e) {
               if (e instanceof SyntaxError) continue;
@@ -1188,9 +1177,11 @@ export default function PastorChat() {
                 }
                 
                 const shouldAnimate = index >= animateFromIndex;
+                // Leave the thinking indicator in place until real text arrives.
+                if (isStreaming && message.role === "assistant" && !message.content) return null;
                 return (
                   <motion.div
-                    key={`${message.role}-${index}-${message.content.slice(0, 20)}`}
+                    key={`${message.role}-${index}`}
                     initial={shouldAnimate ? { opacity: 0, y: 12 } : false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={shouldAnimate ? { duration: 0.3, ease: "easeOut" } : { duration: 0 }}
