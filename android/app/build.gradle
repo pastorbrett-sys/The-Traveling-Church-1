@@ -44,6 +44,25 @@ dependencies {
 
 apply from: 'capacitor.build.gradle'
 
+// Android Studio can build an APK without the git-ignored Capacitor web bundle.
+// Catch missing or stale entry assets before installing an unusable app.
+def verifyWebBundle = tasks.register("verifyWebBundle") {
+    def assetsDir = file("src/main/assets")
+    doLast {
+        def index = new File(assetsDir, "public/index.html")
+        def fix = "Run npm run build && node scripts/prepare-native-build.js && npx cap sync android from the repo root."
+        if (!index.isFile() || !new File(assetsDir, "capacitor.config.json").isFile() ||
+                !new File(assetsDir, "capacitor.plugins.json").isFile()) {
+            throw new GradleException("Missing Capacitor Android assets. " + fix)
+        }
+        def entries = (index.getText("UTF-8") =~ /(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/).collect { it[1] }
+        if (!entries.any { it.endsWith(".js") } || entries.any { new File(index.parentFile, it).length() == 0 }) {
+            throw new GradleException("Missing Android WebView entry files. " + fix)
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(verifyWebBundle) }
+
 try {
     def servicesJSON = file('google-services.json')
     if (servicesJSON.text) {
