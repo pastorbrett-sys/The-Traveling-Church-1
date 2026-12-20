@@ -6,63 +6,88 @@ id = "eUv-J-UlekzvHdiUr4Bnb"
 uri = "file://client/public/verse-of-the-week-notification.png"
 type = "image"
 title = "Verse of the Week — iOS notification image (verse-of-the-week-notification.png)"
+logical_id = "f2505eb5-4849-453c-8308-55ed569feb04"
 
 [[outputs]]
 id = "ZMoZSsXVvcgzYbhLOJel7"
 uri = "file://client/public/verse-of-the-week-android.png"
 type = "image"
 title = "Verse of the Week — Android notification image (verse-of-the-week-android.png)"
+logical_id = "edeaf961-effb-4fd8-beda-44c691d3e882"
 
 [[outputs]]
 id = "F86LO3WLUPNPg2fsscthO"
 uri = "file://attached_assets/Sea Scroll Logo White.svg"
 type = "image"
 title = "Sea Scroll Logo (white) — used on shared verse images"
+logical_id = "13e57cde-86b0-4e16-aaa5-60169cb09da4"
 
 [[outputs]]
 id = "yJ3c4s9D4aLbakuCNK8Yi"
 uri = "file://docs/investor/Sea-Scroll-Executive-Summary.pdf"
 type = "pdf"
 title = "Executive Summary"
+logical_id = "f999d342-f82a-4f16-8296-da465447eee5"
 
 [[outputs]]
 id = "HKG9_4kyKypWRom5ysCVq"
 uri = "file://docs/investor/Sea-Scroll-Financial-Projections.pdf"
 type = "pdf"
 title = "Financial Projections"
+logical_id = "bcfeea95-6c53-464b-9481-5386ad668160"
 
 [[outputs]]
 id = "I9fLBOEzd006JYadORcDv"
 uri = "file://docs/investor/Sea-Scroll-Term-Sheet.pdf"
 type = "pdf"
 title = "Term Sheet (Draft)"
+logical_id = "aa2ca2de-9d5c-44e2-949f-63caf7aec8f9"
 
 [[outputs]]
 id = "OnQygi05YBe37EzsaZL5F"
 uri = "file://docs/investor/Sea-Scroll-Pending-Litigation.pdf"
 type = "pdf"
 title = "Pending Litigation Statement"
+logical_id = "56956e54-df95-4775-95b2-f1c9dc6f8d04"
 
 [[outputs]]
 id = "dkqOca_Sxq-zdO10jE_yI"
 uri = "file://docs/investor/Secret-Bible-Executive-Summary.pdf"
 type = "pdf"
 title = "Secret Bible — Executive Summary"
+logical_id = "ec1a3c63-7347-4cf9-a30f-98c4e2463f92"
 
 [[outputs]]
 id = "6QPb6pAVjQ1JAQu3f-kZn"
 uri = "file://docs/investor/Secret-Bible-Financial-Projections.pdf"
 type = "pdf"
 title = "Secret Bible — Financial Projections"
+logical_id = "ec4e6138-af18-4dc9-b128-aa7340a52a36"
 
 [[outputs]]
 id = "krmH_BRyxAFRsFZekaShk"
 uri = "file://docs/investor/Secret-Bible-Term-Sheet.pdf"
 type = "pdf"
 title = "Secret Bible — Term Sheet (Draft)"
+logical_id = "0705f981-5ea1-4905-97ce-41dd64653410"
 
 [[outputs]]
 id = "DzCkxtnvYmeQx0uBY8fEV"
 uri = "file://docs/investor/Secret-Bible-Pending-Litigation.pdf"
 type = "pdf"
 title = "Secret Bible — Pending Litigation"
+logical_id = "ac9d96b7-0121-4d61-bce9-dde3a9ab0792"
+
+[[outputs]]
+id = "0hsFwwhC9mtIiku-9b7tR"
+uri = "file://case-study/sea-scroll-ai-costs.md"
+type = "text"
+title = "Sea Scroll — AI Cost per Request"
+description = "Markdown case study with per-call token counts, costs, production usage and credit pack findings."
+logical_id = "426adf54-7b5b-43a0-8b9b-90e1e4ececfb"
+content_hash = "sha256:afed6363c27662c3a3dedb0d9acddf664ec17f7bb29918eb094c54c17e855f90"
+size = 10723
+mtime_ms = 1797748807293
+storage_uri = "gcs://replit-rams-assets-kirk/rams/assets/repl:6e919c70-f2b7-4fe8-a133-13477e683422/426adf54-7b5b-43a0-8b9b-90e1e4ececfb/89805941-97e0-4e9c-a04a-ebd4bf0a8dfc"
+storage_version_token = "1797748807976577"
+content_type = "text/markdown"
