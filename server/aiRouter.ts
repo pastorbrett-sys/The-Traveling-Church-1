@@ -5,6 +5,7 @@ const openaiClient = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
+export const GEMINI_MODEL = "gemini-2.5-flash";
 const GEMINI_BASE_URL = process.env.AI_INTEGRATIONS_GEMINI_BASE_URL || "";
 
 const NON_ENGLISH_TRANSLATIONS = new Set(["ETH", "AMPROT"]);
@@ -23,11 +24,11 @@ export function getAIClient(translation: string): OpenAI {
 }
 
 export function getChatModel(translation: string): string {
-  return isNonEnglish(translation) ? "gemini-2.5-flash" : "gpt-6-luna";
+  return isNonEnglish(translation) ? GEMINI_MODEL : "gpt-6-luna";
 }
 
 export function getSearchModel(translation: string): string {
-  return isNonEnglish(translation) ? "gemini-2.5-flash" : "gpt-6.1-sol";
+  return isNonEnglish(translation) ? GEMINI_MODEL : "gpt-6.1-sol";
 }
 
 export function getMultilingualInstruction(translation: string): string {
@@ -51,10 +52,17 @@ interface GeminiMessage {
   content: string;
 }
 
+function checkGeminiFinish(reason: string | undefined, maxTokens: number) {
+  if (reason === "MAX_TOKENS") {
+    console.warn(`[Gemini] Response truncated: finishReason=MAX_TOKENS maxOutputTokens=${maxTokens}`);
+    throw new Error("Gemini response reached its output limit");
+  }
+}
+
 export async function geminiGenerateContent(
   model: string,
   messages: GeminiMessage[],
-  options: { temperature?: number; maxTokens?: number } = {}
+  options: { temperature?: number; maxTokens?: number; json?: boolean } = {}
 ): Promise<string> {
   const systemMessage = messages.find(m => m.role === "system");
   const chatMessages = messages.filter(m => m.role !== "system");
@@ -67,6 +75,7 @@ export async function geminiGenerateContent(
   const body: any = {
     contents,
     generationConfig: {
+      ...(options.json ? { responseMimeType: "application/json" } : {}),
       temperature: options.temperature ?? 0.7,
       maxOutputTokens: options.maxTokens ?? 2048,
       thinkingConfig: { thinkingBudget: 0 },
@@ -90,6 +99,7 @@ export async function geminiGenerateContent(
   }
 
   const data = await response.json();
+  checkGeminiFinish(data.candidates?.[0]?.finishReason, body.generationConfig.maxOutputTokens);
   return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
 }
 
@@ -142,27 +152,26 @@ export async function* geminiStreamContent(
 
   while (true) {
     const { done, value } = await reader.read();
-    if (done) break;
-
-    buffer += decoder.decode(value, { stream: true });
+    buffer += decoder.decode(value, { stream: !done });
     const lines = buffer.split("\n");
-    buffer = lines.pop() || "";
+    buffer = done ? "" : lines.pop() || "";
 
     for (const line of lines) {
-      if (line.startsWith("data: ")) {
-        try {
-          const data = JSON.parse(line.slice(6));
-          const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-          if (text) {
-            if (firstYield) {
-              console.log(`[Gemini Stream] First token: ${Date.now() - fetchStart}ms`);
-              firstYield = false;
-            }
-            yield text;
-          }
-        } catch {}
+      if (!line.startsWith("data:")) continue;
+      const payload = line.slice(5).trim();
+      if (!payload || payload === "[DONE]") continue;
+      const candidate = JSON.parse(payload).candidates?.[0];
+      checkGeminiFinish(candidate?.finishReason, body.generationConfig.maxOutputTokens);
+      for (const part of candidate?.content?.parts ?? []) {
+        if (!part.text || part.thought) continue;
+        if (firstYield) {
+          console.log(`[Gemini Stream] First token: ${Date.now() - fetchStart}ms`);
+          firstYield = false;
+        }
+        yield part.text;
       }
     }
+    if (done) break;
   }
   console.log(`[Gemini Stream] Complete: ${Date.now() - fetchStart}ms`);
 }

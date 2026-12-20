@@ -1,9 +1,4 @@
-import OpenAI from "openai";
-
-const openaiClient = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
+import { GEMINI_MODEL, geminiGenerateContent } from "./aiRouter";
 
 const LANGUAGE_NAMES: Record<string, string> = {
   am: "Amharic (አማርኛ)",
@@ -68,9 +63,9 @@ export async function translateNotificationToLanguage(
   const languageName = LANGUAGE_NAMES[language] || language;
 
   try {
-    const response = await openaiClient.chat.completions.create({
-      model: "gemini-2.5-flash",
-      messages: [
+    const content = await geminiGenerateContent(
+      GEMINI_MODEL,
+      [
         {
           role: "system",
           content: `You are a Bible verse translator. Translate the given Bible verse and notification text into ${languageName}. 
@@ -95,16 +90,13 @@ Short text: ${notificationText}
 Reference: ${verseRef}`,
         },
       ],
-      response_format: { type: "json_object" },
-      temperature: 0.3,
-    });
-
-    const content = response.choices[0].message.content;
-    if (!content) {
-      throw new Error("No response from AI");
-    }
+      { json: true, temperature: 0.3, maxTokens: 2048 },
+    );
 
     const parsed = JSON.parse(content);
+    if (![parsed.verseText, parsed.notificationText, parsed.verseRef].every(value => typeof value === "string" && value.trim())) {
+      throw new Error("Incomplete translated notification");
+    }
     const result: TranslatedNotification = {
       verseText: parsed.verseText || verseText,
       notificationText:

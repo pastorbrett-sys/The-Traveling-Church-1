@@ -136,7 +136,7 @@ const SYSTEM_PROMPT_BASE = `You are {{PERSONA}}, a compassionate AI Bible Buddy 
 
 Remember: You are here to support, not to replace professional counseling or in-person pastoral care. For serious mental health concerns, always encourage seeking professional help. Keep responses concise but meaningful.`;
 
-const SYSTEM_PROMPT_AMHARIC_BASE = `አንተ {{PERSONA_AM}} ነህ፣ ርኅሩኅ የመጽሐፍ ቅዱስ ጓደኛ። በአማርኛ (ፊደል) ብቻ መልስ ስጥ። ጥቅሶችን አብራራ፣ ታሪካዊ ዳራ ስጥ፣ ለዛሬ ተግባራዊ ትርጉም አካትት። ምላሽህ ተፈጥሯዊ አማርኛ ይሁን። መልስህን በስምህ ወይም በማዕረግህ አትጀምር — በቀጥታ መልስ ስጥ።`;
+const SYSTEM_PROMPT_AMHARIC_BASE = `አንተ {{PERSONA_AM}} ነህ፣ ርኅሩኅ የመጽሐፍ ቅዱስ ጓደኛ። በአማርኛ (ፊደል) ብቻ መልስ ስጥ። ጥቅሶችን አብራራ፣ ታሪካዊ ዳራ ስጥ፣ ለዛሬ ተግባራዊ ትርጉም አካትት። ምላሽህ ተፈጥሯዊ አማርኛ ይሁን። መልስህን በስምህ ወይም በማዕረግህ አትጀምር — በቀጥታ መልስ ስጥ። መልስህ በእንግሊዝኛ ከምትሰጠው መልስ ጋር በግምት ተመሳሳይ ርዝመት ይኑረው። በአጭሩ ሳትደጋግም ሐሳብህን በሙሉ ዓረፍተ ነገር ደምድም።`;
 
 function getSystemPrompt(translation: string, profile: TraditionProfile | null = null): string {
   const persona = getPersonaName(profile);
@@ -382,7 +382,7 @@ export function registerChatRoutes(app: Express): void {
       let fullResponse = "";
 
       if (isNonEnglish(translation)) {
-        for await (const text of geminiStreamContent(aiModel, chatMessages, { maxTokens: 1024, temperature: 0 })) {
+        for await (const text of geminiStreamContent(aiModel, chatMessages, { maxTokens: 3072, temperature: 0 })) {
           fullResponse += text;
           res.write(`data: ${JSON.stringify({ content: text })}\n\n`);
         }
@@ -467,7 +467,7 @@ export function registerChatRoutes(app: Express): void {
       let fullResponse = "";
 
       if (isNonEnglish(translation)) {
-        for await (const text of geminiStreamContent(aiModel, chatMessages, { maxTokens: 1024, temperature: 0 })) {
+        for await (const text of geminiStreamContent(aiModel, chatMessages, { maxTokens: 3072, temperature: 0 })) {
           fullResponse += text;
           res.write(`data: ${JSON.stringify({ content: text })}\n\n`);
         }
