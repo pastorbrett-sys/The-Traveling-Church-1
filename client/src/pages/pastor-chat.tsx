@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect, useCallback, useMemo, forwardRef } from "react";
+import { Capacitor } from "@capacitor/core";
+import { Keyboard } from "@capacitor/keyboard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Send, MessageCircle, Lock, LogIn, MoreVertical, RefreshCw, Book, Loader2, BookOpenText, HelpCircle, Heart, Sparkles } from "lucide-react";
 import { Link, useSearch, useLocation } from "wouter";
@@ -412,6 +414,7 @@ export default function PastorChat() {
   }
   
   const [activeTab, setActiveTab] = useState<"chat" | "bible">(tabParam === "bible" ? "bible" : "chat");
+  const iosChat = activeTab === "chat" && Capacitor.getPlatform() === "ios";
   const bibleReaderRef = useRef<BibleReaderHandle>(null);
   const [, setLocation] = useLocation();
 
@@ -794,9 +797,30 @@ export default function PastorChat() {
     content: "Hey there! I'm Pastor John, your AI Bible Buddy. Ask me anything about faith, scripture, or life!"
   };
 
-  // Measure footer height dynamically - re-run when activeTab changes
+  // Capacitor resizes the iOS WebView. Keep its outer scroll offset at zero
+  // so focusing the composer can't pan the fixed header under the status bar.
   useEffect(() => {
-    if (activeTab !== "chat" || !footerRef.current) return;
+    if (!iosChat) return;
+    const reportError = (error: unknown) => console.error("iOS chat keyboard:", error);
+    void Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(reportError);
+    void Keyboard.setScroll({ isDisabled: true }).catch(reportError);
+
+    const list = scrollContainerRef.current;
+    const observer = new ResizeObserver(() => {
+      if (list && document.activeElement === inputRef.current) {
+        list.scrollTop = list.scrollHeight;
+      }
+    });
+    if (list) observer.observe(list);
+    return () => {
+      observer.disconnect();
+      void Keyboard.setScroll({ isDisabled: false }).catch(reportError);
+    };
+  }, [iosChat]);
+
+  // iOS chat uses an in-flow composer, so only the other layouts need this offset.
+  useEffect(() => {
+    if (iosChat || activeTab !== "chat" || !footerRef.current) return;
     
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
@@ -809,7 +833,7 @@ export default function PastorChat() {
     setFooterHeight(footerRef.current.offsetHeight + 32);
     
     return () => observer.disconnect();
-  }, [activeTab]);
+  }, [activeTab, iosChat]);
 
   // Helper function to scroll to bottom - scrolls the container to show newest messages
   const scrollToBottom = () => {
@@ -1034,7 +1058,9 @@ export default function PastorChat() {
   return (
     <div 
       className="bg-background text-foreground antialiased flex flex-col overflow-hidden"
-      style={{ height: "100vh", overscrollBehavior: "none" }}
+      style={iosChat
+        ? { position: "fixed", inset: 0, overscrollBehavior: "none" }
+        : { height: "100vh", overscrollBehavior: "none" }}
     >
       <Navigation 
         customLogo={vagabondLogo} 
@@ -1128,7 +1154,7 @@ export default function PastorChat() {
       )}
 
       {/* Scrollable content area */}
-      <div ref={scrollContainerRef} className="flex-1 overflow-y-auto bg-background" style={{ overscrollBehavior: "none" }}>
+      <div ref={scrollContainerRef} className="flex-1 min-h-0 overflow-y-auto bg-background" style={{ overscrollBehavior: "none" }}>
         {/* On mobile web, 12px of the original content padding now stays with the toggle. */}
         <div 
           className={`w-full max-w-3xl mx-auto px-4 min-h-full ${isNative ? "pt-6" : "pt-[5px] sm:pt-[17px]"} ${activeTab === "bible" ? "" : "hidden"}`}
@@ -1150,7 +1176,7 @@ export default function PastorChat() {
         </div>
 
         <div className={activeTab === "chat" ? "" : "hidden"}>
-          <div className="w-full max-w-3xl mx-auto px-4" style={{ paddingBottom: isNative ? `calc(${footerHeight + 64}px + env(safe-area-inset-bottom, 0px))` : `${footerHeight}px` }}>
+          <div className="w-full max-w-3xl mx-auto px-4" style={{ paddingBottom: iosChat ? "8px" : isNative ? `calc(${footerHeight + 64}px + env(safe-area-inset-bottom, 0px))` : `${footerHeight}px` }}>
             {/* Messages area */}
             <div ref={scrollAreaRef} className={`space-y-6 ${isNative ? 'pt-6' : 'pt-1 sm:pt-4'}`}>
             <AnimatePresence mode="popLayout">
@@ -1201,13 +1227,13 @@ export default function PastorChat() {
         </div>
       </div>
 
-      {/* FIXED Input at absolute bottom of viewport - only show for Chat tab */}
+      {/* On iOS the composer reserves its own space above the native tabs. */}
       {activeTab === "chat" && (
       <div 
         ref={footerRef}
-        className="fixed left-0 right-0 px-4 pt-3 bg-white shadow-[0_-4px_16px_rgba(48,45,38,0.06)]"
+        className={`${iosChat ? "relative shrink-0" : "fixed left-0 right-0"} px-4 pt-3 bg-white shadow-[0_-4px_16px_rgba(48,45,38,0.06)]`}
         style={{ 
-          bottom: isNative ? getBottomNavOffset() : "0",
+          ...(iosChat ? { marginBottom: getBottomNavOffset() } : { bottom: isNative ? getBottomNavOffset() : "0" }),
           paddingBottom: isNative ? "12px" : `calc(${getBottomInset()} + 14px)` 
         }}
       >

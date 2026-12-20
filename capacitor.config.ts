@@ -1,5 +1,7 @@
 /// <reference types="@capacitor-firebase/authentication" />
+/// <reference types="@capacitor/keyboard" />
 import type { CapacitorConfig } from '@capacitor/cli';
+import { KeyboardResize } from '@capacitor/keyboard';
 
 const config: CapacitorConfig = {
   appId: 'com.vagabondbible.app',
@@ -10,6 +12,9 @@ const config: CapacitorConfig = {
     iosScheme: 'capacitor',
   },
   plugins: {
+    Keyboard: {
+      resize: KeyboardResize.Native,
+    },
     CapacitorHttp: {
       enabled: true,
     },
