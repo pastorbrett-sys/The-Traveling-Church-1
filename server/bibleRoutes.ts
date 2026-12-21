@@ -10,6 +10,8 @@ import { isAuthenticated } from "./replit_integrations/auth";
 import { storage } from "./storage";
 import { checkUsageLimit, incrementUsage } from "./usageService";
 import { isUserPro } from "./proStatusService";
+import { searchCards, searchTokens } from "./smartSearchStream";
+import { quickVerses } from "@shared/quick-verses";
 import type { PricingTier } from "@shared/regionalPricing";
 
 function getUserPricingTier(user: any): PricingTier | undefined {
@@ -220,6 +222,31 @@ router.post("/smart-search", isAuthenticated, async (req: any, res) => {
     const languageInstruction = getSearchMultilingualInstruction(translation || "KJV");
     const aiModel = getSearchModel(translation || "KJV");
     const trans = translation || "KJV";
+
+    if (req.body.stream === true) {
+      const controller = new AbortController();
+      res.on("close", () => controller.abort());
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store, no-transform");
+      res.setHeader("X-Accel-Buffering", "no");
+      res.flushHeaders();
+      const search = query.trim();
+      const send = (event: object) => res.write(`data: ${JSON.stringify({ query: search, ...event })}\n\n`);
+      const matches = quickVerses(search, trans);
+      if (matches.length) send({ quick: true, results: matches });
+      try {
+        const tokens = searchTokens(trans, SMART_SEARCH_PROMPT + languageInstruction, search, controller.signal);
+        for await (const update of searchCards(tokens)) {
+          if (controller.signal.aborted) return;
+          send(update);
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error("Smart Search stream failed:", error);
+        send({ error: "Smart search failed" });
+      }
+      return res.end();
+    }
 
     let responseText: string;
 

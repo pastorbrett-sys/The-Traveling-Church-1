@@ -10,7 +10,7 @@ type ChatEvent = { conversationId?: number; content?: string; done?: boolean; er
 
 // Chat sends one JSON data line per event. A network read may end mid-line
 // or mid-character, especially for Amharic.
-export async function* readChatEvents(response: Response): AsyncGenerator<ChatEvent> {
+export async function* readChatEvents<T extends { error?: string } = ChatEvent>(response: Response): AsyncGenerator<T> {
   const reader = response.body?.getReader();
   if (!reader) throw new Error("No response stream available");
   const decoder = new TextDecoder();
@@ -25,7 +25,7 @@ export async function* readChatEvents(response: Response): AsyncGenerator<ChatEv
         if (!line.startsWith("data:")) continue;
         const data = line.slice(5).trim();
         if (!data || data === "[DONE]") continue;
-        const event: ChatEvent = JSON.parse(data);
+        const event: T = JSON.parse(data);
         if (event.error) throw new Error(event.error);
         yield event;
       }

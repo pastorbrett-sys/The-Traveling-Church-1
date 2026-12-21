@@ -56,9 +56,10 @@ export async function apiFetch(url: string, options?: RequestInit): Promise<Resp
   return fetch(fullUrl, mergedOptions);
 }
 
-export async function chatStreamRequest(url: string, body: object): Promise<Response> {
+export async function chatStreamRequest(url: string, body: object, signal?: AbortSignal): Promise<Response> {
   return fetchChatStream(getApiUrl(url), {
     method: "POST",
+    signal,
     credentials: "include",
     headers: { ...await getAuthHeaders(), "Content-Type": "application/json", Accept: "text/event-stream" },
     body: JSON.stringify(body),

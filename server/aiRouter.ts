@@ -106,7 +106,7 @@ export async function geminiGenerateContent(
 export async function* geminiStreamContent(
   model: string,
   messages: GeminiMessage[],
-  options: { temperature?: number; maxTokens?: number } = {}
+  options: { temperature?: number; maxTokens?: number; signal?: AbortSignal } = {}
 ): AsyncGenerator<string> {
   const systemMessage = messages.find(m => m.role === "system");
   const chatMessages = messages.filter(m => m.role !== "system");
@@ -132,6 +132,7 @@ export async function* geminiStreamContent(
   const url = `${GEMINI_BASE_URL}/models/${model}:streamGenerateContent?alt=sse`;
   const fetchStart = Date.now();
   const response = await fetch(url, {
+    signal: options.signal,
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),

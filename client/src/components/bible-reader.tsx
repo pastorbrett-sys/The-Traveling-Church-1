@@ -67,6 +67,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
+import { runSmartSearch } from "@/lib/smart-search";
 import { apiRequest, apiFetch } from "@/lib/queryClient";
 import ReactMarkdown from "react-markdown";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
@@ -379,7 +380,7 @@ const BibleReader = forwardRef<BibleReaderHandle, BibleReaderProps>(function Bib
   const [isSmartSearching, setIsSmartSearching] = useState(false);
   const [searchLimitReached, setSearchLimitReached] = useState(false);
   const [searchLimitResetAt, setSearchLimitResetAt] = useState<string | null>(null);
-  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  const [searchFailed, setSearchFailed] = useState(false);
   const [isLoadingBookSynopsis, setIsLoadingBookSynopsis] = useState(false);
   const [scrollToVerse, setScrollToVerse] = useState<number | null>(null);
   const [persistentHighlightVerse, setPersistentHighlightVerse] = useState<number | null>(null);
@@ -395,7 +396,7 @@ const BibleReader = forwardRef<BibleReaderHandle, BibleReaderProps>(function Bib
   const insightInputRef = useRef<HTMLTextAreaElement>(null);
   const discussionChatRef = useRef<HTMLDivElement>(null);
   const discussionInputRef = useRef<HTMLTextAreaElement>(null);
-  const searchDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const submitSearch = useRef<(() => void) | null>(null);
   const prevTranslationRef = useRef<string>(translation);
   const verseAreaRef = useRef<HTMLDivElement>(null);
   const firstVerseRef = useRef<HTMLSpanElement>(null);
@@ -486,80 +487,54 @@ const BibleReader = forwardRef<BibleReaderHandle, BibleReaderProps>(function Bib
   }, []);
 
   useEffect(() => {
-    if (searchDebounceRef.current) {
-      clearTimeout(searchDebounceRef.current);
+    const query = searchQuery.trim();
+    setSmartSearchResults(null);
+    setSearchFailed(false);
+    setIsSmartSearching(false);
+    if (!showBookPicker || !showSearch || query.length < 2 || searchLimitReached) return;
+    if (!user?.id) {
+      setShowLoginPrompt(true);
+      return;
     }
-    
-    if (searchQuery.length >= 2) {
-      searchDebounceRef.current = setTimeout(() => {
-        setDebouncedSearchQuery(searchQuery);
-      }, 500);
-    } else {
-      setSmartSearchResults(null);
-      setDebouncedSearchQuery("");
-    }
-    
-    return () => {
-      if (searchDebounceRef.current) {
-        clearTimeout(searchDebounceRef.current);
-      }
+    const controller = new AbortController();
+    const { signal } = controller;
+    setIsSmartSearching(true);
+    const start = () => {
+      clearTimeout(timer);
+      submitSearch.current = null;
+      void runSmartSearch(query, translation, signal, setSmartSearchResults, resetAt => {
+        setSearchLimitReached(true);
+        setSearchLimitResetAt(resetAt);
+        setSmartSearchResults(null);
+      }).catch(error => {
+        if (signal.aborted) return;
+        console.error("Smart search error:", error);
+        setSearchFailed(true);
+      }).finally(() => {
+        if (!signal.aborted) setIsSmartSearching(false);
+      });
     };
-  }, [searchQuery]);
+    const timer = setTimeout(start, 250);
+    submitSearch.current = start;
+    return () => {
+      clearTimeout(timer);
+      submitSearch.current = null;
+      controller.abort();
+    };
+  }, [searchQuery, translation, showBookPicker, showSearch, searchLimitReached, user?.id]);
 
-  useEffect(() => {
-    if (debouncedSearchQuery.length >= 2 && showSearch) {
-      performSmartSearch(debouncedSearchQuery);
-    }
-  }, [debouncedSearchQuery, showSearch]);
+  const handleSearchKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    submitSearch.current?.();
+    event.currentTarget.blur();
+  };
 
   useEffect(() => {
     if (selectedBook && !showBookPicker) {
       contentRef.current?.scrollTo(0, 0);
     }
   }, [selectedBook, showBookPicker]);
-
-  const performSmartSearch = async (query: string) => {
-    // Check if user is authenticated
-    if (!user) {
-      setShowLoginPrompt(true);
-      return;
-    }
-    
-    // If limit is already reached, don't make another request
-    if (searchLimitReached) {
-      return;
-    }
-    
-    setIsSmartSearching(true);
-    try {
-      const res = await apiFetch("/api/bible/smart-search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query, translation }),
-      });
-      if (res.status === 429) {
-        const data = await res.json();
-        setSearchLimitReached(true);
-        setSearchLimitResetAt(data.resetAt || null);
-        setSmartSearchResults(null);
-        return;
-      }
-      if (!res.ok) {
-        throw new Error("Search failed");
-      }
-      const data: SmartSearchResponse = await res.json();
-      setSmartSearchResults(data);
-    } catch (error) {
-      console.error("Smart search error:", error);
-      toast({
-        title: "Search failed",
-        description: "Please try again",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSmartSearching(false);
-    }
-  };
 
   const handleSmartSearchResult = async (result: SmartSearchResult) => {
     // Check if user is authenticated
@@ -1504,6 +1479,7 @@ Reference: ${verseRef} (${translation})`;
                   placeholder={t.searchPlaceholder}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  enterKeyHint="search" onKeyDown={handleSearchKey}
                   className="pl-10 md:text-base focus-visible:ring-[#c08e00]"
                   data-testid="input-bible-search"
                 />
@@ -1543,6 +1519,7 @@ Reference: ${verseRef} (${translation})`;
                     placeholder={t.searchPlaceholder}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    enterKeyHint="search" onKeyDown={handleSearchKey}
                     className="pl-10 h-10 focus-visible:ring-[#c08e00]"
                     data-testid="input-bible-search"
                   />
@@ -1600,9 +1577,9 @@ Reference: ${verseRef} (${translation})`;
 
         <ScrollArea className="flex-1">
           <div className="p-4 space-y-6" style={{ paddingBottom: isNative ? 'calc(40px + env(safe-area-inset-bottom, 0px))' : undefined }}>
-            {showSearch && searchQuery.length >= 2 ? (
+            {showSearch && searchQuery.trim().length >= 2 ? (
               <div className="space-y-4">
-                {(isSmartSearching || (ios && !smartSearchResults && !searchLimitReached && searchQuery !== debouncedSearchQuery)) && (
+                {isSmartSearching && !smartSearchResults && (
                   <div className="flex flex-col items-center justify-center py-8 gap-3">
                     <Loader2 className="w-6 h-6 animate-spin text-[#c08e00]" />
                     <p className="text-sm text-muted-foreground">{t.searchingWithAI}</p>
@@ -1641,7 +1618,7 @@ Reference: ${verseRef} (${translation})`;
                   </motion.div>
                 )}
                 
-                {!isSmartSearching && !searchLimitReached && smartSearchResults && (
+                {!searchLimitReached && smartSearchResults && (
                   <>
                     {smartSearchResults.interpretation && (
                       <motion.p
@@ -1782,7 +1759,7 @@ Reference: ${verseRef} (${translation})`;
                       ))}
                     </div>
                     
-                    {smartSearchResults.results.length === 0 && (
+                    {!searchFailed && !isSmartSearching && smartSearchResults.results.length === 0 && (
                       <div className="text-center py-8">
                         <p className="text-muted-foreground">No results found for "{searchQuery}"</p>
                         <p className="text-sm text-muted-foreground mt-1">Try a different search term</p>
@@ -1791,9 +1768,14 @@ Reference: ${verseRef} (${translation})`;
                   </>
                 )}
                 
-                {showSearch && searchQuery.length > 0 && searchQuery.length < 2 && (
-                  <p className="text-sm text-muted-foreground text-center py-4">
-                    Type at least 2 characters to search
+                {isSmartSearching && smartSearchResults && (
+                  <div role="status" className="flex justify-center items-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="h-4 w-4 animate-spin" />{t.searchingWithAI}
+                  </div>
+                )}
+                {searchFailed && (
+                  <p role="alert" className="text-sm text-muted-foreground text-center py-4">
+                    {isAmharicTranslation(translation) ? "ፍለጋው አልተጠናቀቀም። እንደገና ይሞክሩ።" : "Search couldn’t finish. Please try again."}
                   </p>
                 )}
               </div>

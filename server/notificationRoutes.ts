@@ -304,7 +304,7 @@ router.post("/admin/test-daily-verse", async (req: Request, res: Response) => {
     }
 
     // Get today's daily verse
-    const { getVerseForToday } = await import("./dailyVerseData");
+    const { getVerseForToday } = await import("@shared/dailyVerseData");
     const verse = getVerseForToday();
     
     const verseRef = `${verse.book} ${verse.chapter}:${verse.verse}${verse.endVerse ? `-${verse.endVerse}` : ''}`;

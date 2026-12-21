@@ -5,7 +5,7 @@ import { users } from '@shared/models/auth';
 import { eq, and, sql, isNull, or, desc } from 'drizzle-orm';
 import { sendBatchNotifications, buildVerseNotificationPayload } from './firebaseAdmin';
 import { selectVerseOfTheWeek } from './verseSelection';
-import { getVerseForToday } from './dailyVerseData';
+import { getVerseForToday } from '@shared/dailyVerseData';
 import { translateNotificationToLanguage, getNotificationTitle } from './notificationTranslation';
 
 export function initNotificationCron() {
