@@ -1630,7 +1630,7 @@ Reference: ${verseRef} (${translation})`;
                       </motion.p>
                     )}
                     
-                    <div className="space-y-3">
+                    <div className="flex flex-col gap-3">
                       {smartSearchResults.results.map((result, index) => (
                         <motion.div
                           key={`${result.type}-${index}`}
@@ -1641,21 +1641,21 @@ Reference: ${verseRef} (${translation})`;
                           {result.type === "verse" && (
                             <button
                               onClick={() => handleSmartSearchResult(result)}
-                              className="w-full text-left p-4 rounded-lg border hover:bg-[#c08e00]/10 hover:border-[#c08e00]/30 transition-colors"
+                              className="block w-full overflow-hidden text-left p-4 rounded-lg border hover:bg-[#c08e00]/10 hover:border-[#c08e00]/30 transition-colors"
                               data-testid={`smart-result-verse-${index}`}
                             >
                               <div className="flex items-center gap-2 mb-2">
                                 <BookOpen className="w-4 h-4 text-[#c08e00]" />
                                 <span className="font-medium text-sm">{(result as SmartSearchResultVerse).reference}</span>
                               </div>
-                              <p className="text-sm text-muted-foreground line-clamp-2">{(result as SmartSearchResultVerse).preview}</p>
+                              <p className="text-sm leading-5 text-muted-foreground line-clamp-2 max-h-10 overflow-hidden">{(result as SmartSearchResultVerse).preview}</p>
                             </button>
                           )}
                           
                           {result.type === "book" && (
                             <button
                               onClick={() => handleSmartSearchResult(result)}
-                              className="w-full text-left p-4 rounded-lg border hover:bg-[#c08e00]/10 hover:border-[#c08e00]/30 transition-colors"
+                              className="block w-full overflow-hidden text-left p-4 rounded-lg border hover:bg-[#c08e00]/10 hover:border-[#c08e00]/30 transition-colors"
                               data-testid={`smart-result-book-${index}`}
                             >
                               <div className="flex items-center gap-2 mb-2">
@@ -1670,7 +1670,7 @@ Reference: ${verseRef} (${translation})`;
                           {result.type === "question" && (
                             <button
                               onClick={() => handleSmartSearchResult(result)}
-                              className="w-full text-left p-4 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/30 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors"
+                              className="block w-full overflow-hidden text-left p-4 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/30 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors"
                               data-testid={`smart-result-question-${index}`}
                             >
                               <div className="flex items-center gap-2 mb-2">
@@ -1693,16 +1693,16 @@ Reference: ${verseRef} (${translation})`;
                                 <span className="font-medium">{(result as SmartSearchResultTopic).title}</span>
                               </div>
                               <p className="text-sm text-muted-foreground mb-3">{(result as SmartSearchResultTopic).description}</p>
-                              <div className="space-y-2">
+                              <div className="flex flex-col gap-2">
                                 {(result as SmartSearchResultTopic).verses.map((v, vIndex) => (
                                   <button
                                     key={vIndex}
                                     onClick={() => handleTopicVerseClick(v)}
-                                    className="w-full text-left p-2 rounded hover:bg-[#c08e00]/10 transition-colors"
+                                    className="block w-full overflow-hidden text-left p-2 rounded hover:bg-[#c08e00]/10 transition-colors"
                                     data-testid={`topic-verse-${index}-${vIndex}`}
                                   >
                                     <p className="text-sm font-medium text-[#c08e00]">{v.reference}</p>
-                                    <p className="text-sm text-muted-foreground line-clamp-1">{v.preview}</p>
+                                    <p className="text-sm leading-5 text-muted-foreground line-clamp-1 max-h-5 overflow-hidden">{v.preview}</p>
                                   </button>
                                 ))}
                               </div>
@@ -1716,16 +1716,16 @@ Reference: ${verseRef} (${translation})`;
                                 <span className="font-medium">{(result as SmartSearchResultCharacter).name}</span>
                               </div>
                               <p className="text-sm text-muted-foreground mb-3">{(result as SmartSearchResultCharacter).description}</p>
-                              <div className="space-y-2">
+                              <div className="flex flex-col gap-2">
                                 {(result as SmartSearchResultCharacter).keyVerses.map((v, vIndex) => (
                                   <button
                                     key={vIndex}
                                     onClick={() => handleTopicVerseClick(v)}
-                                    className="w-full text-left p-2 rounded hover:bg-[#c08e00]/10 transition-colors"
+                                    className="block w-full overflow-hidden text-left p-2 rounded hover:bg-[#c08e00]/10 transition-colors"
                                     data-testid={`character-verse-${index}-${vIndex}`}
                                   >
                                     <p className="text-sm font-medium text-[#c08e00]">{v.reference}</p>
-                                    <p className="text-sm text-muted-foreground line-clamp-1">{v.context}</p>
+                                    <p className="text-sm leading-5 text-muted-foreground line-clamp-1 max-h-5 overflow-hidden">{v.context}</p>
                                   </button>
                                 ))}
                               </div>
@@ -1740,16 +1740,16 @@ Reference: ${verseRef} (${translation})`;
                                 <span className="text-xs text-muted-foreground">({(result as SmartSearchResultWordStudy).originalLanguage})</span>
                               </div>
                               <p className="text-sm mb-3">{(result as SmartSearchResultWordStudy).meaning}</p>
-                              <div className="space-y-2">
+                              <div className="flex flex-col gap-2">
                                 {(result as SmartSearchResultWordStudy).usageExamples.map((v, vIndex) => (
                                   <button
                                     key={vIndex}
                                     onClick={() => handleTopicVerseClick(v)}
-                                    className="w-full text-left p-2 rounded hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-colors"
+                                    className="block w-full overflow-hidden text-left p-2 rounded hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-colors"
                                     data-testid={`word-study-verse-${index}-${vIndex}`}
                                   >
                                     <p className="text-sm font-medium text-purple-600 dark:text-purple-400">{v.reference}</p>
-                                    <p className="text-sm text-muted-foreground line-clamp-1">{v.context}</p>
+                                    <p className="text-sm leading-5 text-muted-foreground line-clamp-1 max-h-5 overflow-hidden">{v.context}</p>
                                   </button>
                                 ))}
                               </div>
