@@ -1451,7 +1451,7 @@ Reference: ${verseRef} (${translation})`;
         {ios ? (
           // Both states occupy the original 8 + 28 + 16px row plus its border.
           // Keep the native caret stationary; only the label and opacity animate.
-          <div className="relative h-[53px] shrink-0 border-b">
+          <div className={`relative h-[53px] shrink-0 border-b ${showSearch ? "border-transparent" : ""}`}>
             <button
               type="button"
               disabled={showSearch}
@@ -1492,7 +1492,7 @@ Reference: ${verseRef} (${translation})`;
           </div>
         ) : (
         <div 
-          className={`flex items-center justify-between pb-4 px-4 border-b overflow-hidden ${!showSearch ? "cursor-pointer hover:bg-muted/50 active:bg-muted transition-colors" : ""}`}
+          className={`flex items-center justify-between pb-4 px-4 border-b overflow-hidden ${!showSearch ? "cursor-pointer hover:bg-muted/50 active:bg-muted transition-colors" : "border-transparent"}`}
           style={{ paddingTop: '8px' }}
           onClick={() => !showSearch && handleSearchToggle()}
         >
