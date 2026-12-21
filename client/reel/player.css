@@ -1,0 +1,229 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  color: #2e2a24;
+  font-family: Poppins, system-ui, sans-serif;
+  background: radial-gradient(ellipse at 75% 35%, #faf7ef, transparent 53%),
+    #f0ede5;
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+}
+.studio {
+  display: grid;
+  grid-template-columns: minmax(320px, 410px) minmax(310px, 510px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 8vw, 145px);
+  padding: 4vh 6vw;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  max-width: 1520px;
+  margin: auto;
+}
+.brand {
+  width: 168px;
+  display: block;
+}
+.eyebrow {
+  margin: clamp(25px, 7vh, 75px) 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #806733;
+}
+.chapters button {
+  color: #786f64;
+  display: flex;
+  align-items: center;
+  gap: 21px;
+  position: relative;
+  width: 100%;
+  height: clamp(54px, 8.5vh, 91px);
+  border-bottom: 1px solid #d8d1c5;
+  transition: color 0.3s;
+}
+.chapters button:hover,
+.chapters [aria-current="true"] {
+  color: #241f18;
+}
+.name {
+  font: 400 clamp(25px, 2.7vw, 39px) Georgia, serif;
+  letter-spacing: -0.04em;
+}
+.num {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+[aria-current="true"] .num,
+.chapters svg {
+  color: #9c7418;
+}
+.chapters svg {
+  margin-left: auto;
+}
+.chapters i {
+  position: absolute;
+  bottom: -1px;
+  height: 2px;
+  left: 0;
+  width: 100%;
+  background: #ae831e;
+  transform-origin: left;
+  animation: progress linear both;
+}
+@keyframes progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.tools {
+  display: flex;
+  gap: 22px;
+  margin-top: 32px;
+  justify-content: space-between;
+}
+.tools > * {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tools > *:hover {
+  color: #976b0c;
+}
+.tools svg {
+  height: 16px;
+  width: 16px;
+}
+.holder {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  min-height: 0;
+}
+.phone {
+  width: 410px;
+  height: 864px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--scale, 0));
+  padding: 10px;
+  border-radius: 48px;
+  background: #181816;
+  box-shadow: inset 0 0 0 2px #666358, inset 0 0 0 5px #080808,
+    0 30px 70px -22px #39281059, 0 8px 14px -7px #52402a4d;
+}
+iframe {
+  background: #f9f7f5;
+  display: block;
+  border: none;
+  border-radius: 39px;
+  width: 390px;
+  height: 844px;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .studio {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 16px;
+    padding: 16px 14px max(15px, env(safe-area-inset-bottom));
+  }
+  .playlist {
+    width: 100%;
+    max-width: 490px;
+  }
+  .brand,
+  .eyebrow,
+  .num,
+  .chapters svg {
+    display: none;
+  }
+  .chapters {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .chapters button {
+    display: block;
+    height: 46px;
+    flex: 1;
+  }
+  .name {
+    display: block;
+    font-size: clamp(13px, 3.8vw, 18px);
+    line-height: 1.1;
+    max-width: 4em;
+    margin: auto;
+    letter-spacing: -0.02em;
+  }
+  .tools {
+    justify-content: space-evenly;
+    margin-top: 15px;
+    gap: 8px;
+  }
+}
+@media (orientation: landscape) and (max-height: 600px) {
+  .studio {
+    min-height: 340px;
+    grid-template-columns: minmax(280px, 350px) 40%;
+    padding: 10px 5vw;
+    gap: 18px;
+  }
+  .brand {
+    width: 103px;
+  }
+  .eyebrow {
+    display: none;
+  }
+  .chapters button {
+    height: 12vh;
+  }
+  .name {
+    font-size: 22px;
+  }
+  .tools {
+    margin-top: 17px;
+    gap: 6px;
+  }
+  .tools > * {
+    font-size: 11px;
+  }
+}
+.studio.clean {
+  display: block;
+  background: #000;
+  padding: 0;
+  min-height: 0;
+  max-width: none;
+  overflow: hidden;
+}
+.clean .phone {
+  width: 390px;
+  height: 844px;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.clean iframe {
+  border-radius: 0;
+}

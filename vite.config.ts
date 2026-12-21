@@ -2,9 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { reelEntry } from "./client/reel/entry";
 
 export default defineConfig({
   plugins: [
+    reelEntry(),
     react(),
     runtimeErrorOverlay(),
     ...(process.env.NODE_ENV !== "production" &&
@@ -28,6 +30,12 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname, "client"),
   build: {
+    rollupOptions: {
+      input: {
+        app: path.resolve(import.meta.dirname, "client/index.html"),
+        reel: path.resolve(import.meta.dirname, "client/reel/index.html"),
+      },
+    },
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },

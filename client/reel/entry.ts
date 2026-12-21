@@ -1,0 +1,58 @@
+import type { Plugin } from "vite";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+// Only modules explicitly imported with ?reel get the scripted dependencies.
+// Normal app imports and the app's router never load the demo.
+export function reelEntry(): Plugin {
+  const overrides = new Set([
+    "@/hooks/use-auth",
+    "@/lib/queryClient",
+    "@/lib/smart-search",
+    "@/components/onboarding",
+    "@/contexts/platform-context",
+    "@/contexts/use-prayer-audio",
+    "@/components/login-sheet",
+    "@/components/upgrade-dialog",
+    "@capacitor/haptics",
+    "@/lib/active-tab-store",
+  ]);
+  return {
+    name: "sea-scroll-reel",
+    enforce: "pre",
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!/^\/reel\/(index\.html)?$/.test(req.url?.split("?")[0] ?? ""))
+          return next();
+        try {
+          const source = await readFile(
+            path.join(server.config.root, "reel/index.html"),
+            "utf8"
+          );
+          const html = await server.transformIndexHtml(
+            "/reel/index.html",
+            source
+          );
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.end(html);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+    transform(source, id) {
+      if (!id.endsWith(".tsx?reel")) return;
+      const code = source.replace(/from "([^"]+)"/g, (statement, name) =>
+        overrides.has(name) ? 'from "/reel/fixtures.ts"' : statement
+      );
+      // Shadow persistent preferences inside the demo, not in the user's app.
+      return (
+        `import { preferences as localStorage } from "/reel/fixtures.ts";\n` +
+        code.replace(
+          "window.location.pathname",
+          "document.body.dataset.demoPath"
+        )
+      );
+    },
+  };
+}
