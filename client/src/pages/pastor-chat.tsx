@@ -828,6 +828,13 @@ export default function PastorChat() {
     document.title = "AI Bible Buddy | The Traveling Church";
   }, []);
 
+  const dismissChatKeyboard = () => {
+    inputRef.current?.blur();
+    if (Capacitor.isNativePlatform()) {
+      void Keyboard.hide().catch(error => console.warn("Could not dismiss chat keyboard", error));
+    }
+  };
+
   const sendMessageWithText = async (overrideText?: string) => {
     const messageText = overrideText || input.trim();
     if (!messageText || isStreaming) return;
@@ -848,6 +855,8 @@ export default function PastorChat() {
       return;
     }
 
+    dismissChatKeyboard();
+    if (!overrideText && inputRef.current) inputRef.current.style.height = "auto";
     let convId = currentConversationId;
     const firstMessage = isAuthenticated && !convId;
     const rememberConversation = (id: number) => {
@@ -934,8 +943,6 @@ export default function PastorChat() {
       else if (convId) queryClient.invalidateQueries({ queryKey: ["/api/conversations", convId] });
       // Force refresh session stats to update message count in UI
       queryClient.invalidateQueries({ queryKey: ["/api/chat/session-stats"] });
-      // Refocus input so user can keep typing
-      setTimeout(() => inputRef.current?.focus(), 100);
     }
   };
 
@@ -945,6 +952,7 @@ export default function PastorChat() {
     setInput("");
     const t = getChatLocalizedText(bibleTranslation);
     if (label === t.quickAnything) {
+      dismissChatKeyboard();
       setShowQuickSelects(false);
       const isAmharic = bibleTranslation !== "KJV" && bibleTranslation !== "ESV" && bibleTranslation !== "NIV" && bibleTranslation !== "NLT" && bibleTranslation !== "NASB" && bibleTranslation !== "ASV" && bibleTranslation !== "WEB";
       const cannedResponse = isAmharic ? "ዛሬ እንዴት ልረዳዎት?" : "How can I support you today?";
