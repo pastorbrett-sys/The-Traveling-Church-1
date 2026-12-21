@@ -19,23 +19,29 @@ function usePlayback() {
   const [selected, setSelected] = useState("");
   useEffect(() => {
     const sound = (audio ??= new Audio());
+    // The track really plays, but the recording never emits sound.
+    sound.defaultMuted = true;
+    sound.muted = true;
     const onPlay = () => {
-      if (!document.body.hasAttribute("data-audible")) {
-        document.body.dataset.audible = "true";
+      if (!document.body.hasAttribute("data-track-playing")) {
+        document.body.dataset.trackPlaying = "true";
         if (parent !== window)
           parent.postMessage({ type: "reel:music" }, location.origin);
       }
       setPlaying(true);
       setError("");
     };
-    const onPause = () => setPlaying(false);
+    const onPause = () => {
+      delete document.body.dataset.trackPlaying;
+      setPlaying(false);
+    };
     sound.addEventListener("playing", onPlay);
     sound.addEventListener("pause", onPause);
     sound.loop = true;
     return () => {
       sound.removeEventListener("playing", onPlay);
       sound.removeEventListener("pause", onPause);
-      delete document.body.dataset.audible;
+      delete document.body.dataset.trackPlaying;
       sound.pause();
       sound.currentTime = 0;
     };
@@ -45,7 +51,9 @@ function usePlayback() {
     audio.play().catch((e) => {
       if (e.name !== "AbortError")
         setError(
-          e.name === "NotAllowedError" ? "Tap to enable sound" : "Retry audio"
+          e.name === "NotAllowedError"
+            ? "Tap to start muted playback"
+            : "Retry audio"
         );
     });
   }

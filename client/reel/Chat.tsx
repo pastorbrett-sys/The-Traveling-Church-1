@@ -10,8 +10,9 @@ import {
 import { WelcomeMessage } from "@/pages/pastor-chat.tsx?reel";
 import answers from "./answers.json";
 
+import { renderTextWithVerseLinks, type VerseRef } from "@/lib/verse-linker";
 const conversation = [answers.starter, answers.answer];
-export function Chat() {
+export function Chat({ onVerse }: { onVerse: (ref: VerseRef) => void }) {
   const [draft, setDraft] = useState("");
   const [turn, setTurn] = useState(0);
   const [reply, setReply] = useState("");
@@ -53,7 +54,19 @@ export function Chat() {
               <SacredUserMessage>{prompt}</SacredUserMessage>
               {response ? (
                 <SacredAssistantMessage showDivider={response === text}>
-                  <ReactMarkdown>{response}</ReactMarkdown>
+                  <ReactMarkdown
+                    components={{
+                      p: ({ children }) => (
+                        <p>
+                          {typeof children === "string"
+                            ? renderTextWithVerseLinks(children, onVerse)
+                            : children}
+                        </p>
+                      ),
+                    }}
+                  >
+                    {response}
+                  </ReactMarkdown>
                 </SacredAssistantMessage>
               ) : (
                 <SacredThinkingBubble />

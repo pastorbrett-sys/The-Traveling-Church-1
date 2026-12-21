@@ -7,7 +7,7 @@ export const scenes = [
 ] as const;
 export type Scene = (typeof scenes)[number]["id"];
 export const duration = (index: number) =>
-  [11400, 15700, 10000, 16500, 12700][index];
+  [14900, 15900, 10900, 17100, 14100][index];
 export const params = new URLSearchParams(location.search);
 export const initial = Math.max(
   0,

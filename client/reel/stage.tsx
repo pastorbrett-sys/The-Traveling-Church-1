@@ -11,6 +11,7 @@ import BibleReader from "@/components/bible-reader.tsx?reel";
 import PrayerTimer from "@/pages/prayer-timer.tsx?reel";
 import { NativeTabBar } from "@/components/native-tab-bar.tsx?reel";
 import logo from "@assets/sea-scroll-logo-black.svg";
+import type { VerseRef } from "@/lib/verse-linker";
 import { Chat } from "./Chat";
 import { client } from "./fixtures";
 import { duration, initial, scenes, type Scene } from "./scenes";
@@ -34,7 +35,8 @@ function Screen({ scene }: { scene: Scene }) {
   );
 }
 function Content({ scene }: { scene: Scene }) {
-  const [path] = useLocation();
+  const [path, navigate] = useLocation();
+  const [citation, setCitation] = useState<VerseRef>();
   const prayer = scene === "prayer";
   const timer = path === "/prayer-timer";
   const notes = path === "/notes";
@@ -64,16 +66,28 @@ function Content({ scene }: { scene: Scene }) {
             {notes ? (
               <Notes />
             ) : chat ? (
-              <Chat />
+              <Chat
+                onVerse={(ref) => {
+                  setCitation(ref);
+                  navigate("/pastor-chat?tab=bible");
+                }}
+              />
             ) : (
               <BibleReader
                 translation="KJV"
                 onTranslationChange={() => {}}
+                initialBookName={citation?.bookName}
+                initialVerse={citation?.verse}
+                triggerHighlight={!!citation}
                 initialBookId={
                   scene === "insight" ? 50 : scene === "share" ? 46 : undefined
                 }
                 initialChapter={
-                  scene === "insight" ? 4 : scene === "share" ? 13 : undefined
+                  scene === "insight"
+                    ? 4
+                    : scene === "share"
+                    ? 13
+                    : citation?.chapter
                 }
               />
             )}

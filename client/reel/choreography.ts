@@ -49,34 +49,43 @@ export function play(scene: Scene, signal: AbortSignal) {
     }
     input.blur();
   }
-  async function drag(view: HTMLElement, distance: number) {
-    const box = view.getBoundingClientRect();
-    const x = box.left + box.width * 0.69,
-      y = box.bottom - 101;
-    const delta = Math.min(
-      distance,
-      view.scrollHeight - view.clientHeight - view.scrollTop
-    );
-    move(x, y);
-    hand.className = "over";
-    await wait(400);
-    hand.className = "over down dragging";
-    const start = performance.now(),
-      top = view.scrollTop;
-    await new Promise<void>((resolve) => {
-      function tick(now: number) {
-        if (signal.aborted) return resolve();
-        const fraction = Math.min(1, Math.max(0, (now - start) / 990));
-        const progress = (1 - Math.cos(Math.PI * fraction)) / 2;
-        move(x - 12 * progress, y - delta * progress);
-        view.scrollTop = top + delta * progress;
-        if (fraction < 1) requestAnimationFrame(tick);
-        else resolve();
-      }
-      requestAnimationFrame(tick);
+  async function openVerse(
+    target: HTMLElement,
+    verse: number,
+    fromBelow = false
+  ) {
+    const id = `verse-${verse}`;
+    // Prepare the Radix viewport as soon as the chapter mounts, before the
+    // reader's own scroll-to-verse effect runs (100 ms after a search tap).
+    const observer = new MutationObserver(() => {
+      const el = document.querySelector(`[data-testid="${id}"]`);
+      const viewport = el?.closest<HTMLElement>(
+        "[data-radix-scroll-area-viewport]"
+      );
+      if (!viewport) return;
+      observer.disconnect();
+      viewport.classList.add("overflow-y-auto");
+      // Start further down Galatians so the reader scrolls back to verse 2.
+      if (fromBelow) viewport.scrollTop = viewport.clientHeight;
     });
-    signal.throwIfAborted();
-    hand.className = "";
+    observer.observe(document.body, { childList: true, subtree: true });
+    try {
+      await tap(target);
+      const verseEl = await waitFor(id);
+      for (let n = 0; n < 60; n++) {
+        await wait(50);
+        const rect = verseEl.getBoundingClientRect();
+        if (
+          verseEl.classList.contains("verse-burst-highlight") &&
+          rect.top >= 0 &&
+          rect.bottom <= window.innerHeight
+        )
+          return;
+      }
+      throw Error(`Highlight outside viewport: ${id}`);
+    } finally {
+      observer.disconnect();
+    }
   }
   async function waitFor(id: string) {
     for (let i = 0; i < 80; i++) {
@@ -124,7 +133,7 @@ export function play(scene: Scene, signal: AbortSignal) {
       const fraction = Math.min(1, (performance.now() - start) / 1120);
       const eased = (1 - Math.cos(Math.PI * fraction)) / 2;
       x = fromX + (109 - fromX) * eased;
-      y = fromY + (206 - fromY) * eased;
+      y = fromY + (653 - fromY) * eased - 70 * Math.sin(Math.PI * eased);
       move(x, y);
       pointer("pointermove");
       if (fraction === 1) break;
@@ -132,7 +141,12 @@ export function play(scene: Scene, signal: AbortSignal) {
     await wait(40);
     pointer("pointerup");
     hand.className = "";
-    await wait(1150);
+    await wait(780);
+    // Bottom left is directly over Study. The timer stays mounted across tabs.
+    await tap(find("tab-chat"));
+    await wait(670);
+    await tap(find("tab-notes"));
+    await wait(880);
     const corner = button.getBoundingClientRect();
     x = corner.left + 28;
     y = corner.top + 28;
@@ -150,6 +164,9 @@ export function play(scene: Scene, signal: AbortSignal) {
         await tap(find("draft"), () => find("draft").focus());
         await type("draft", answers.answer.prompt);
         await tap(find("send"));
+        await waitFor("verse-link-Galatians-6-2");
+        await wait(1150);
+        await openVerse(find("verse-link-Galatians-6-2"), 2, true);
         break;
       case "insight":
         await selectVerse("verse-6");
@@ -171,36 +188,23 @@ export function play(scene: Scene, signal: AbortSignal) {
         find("input-bible-search").dispatchEvent(
           new KeyboardEvent("keydown", { key: "Enter", bubbles: true })
         );
-        await at(5680);
-        await drag(
-          document.querySelector<HTMLElement>(
-            "[data-radix-scroll-area-viewport]"
-          )!,
-          220
-        );
+        await at(5600);
+        await openVerse(await waitFor("smart-result-verse-1"), 34);
         break;
       case "prayer": {
-        await tap(find("button-duration-10"));
-        // The app starts immediately when a duration is selected. Pause to pick music.
         await tap(find("button-start-stop"));
+        await wait(1670);
         await tap(find("container-now-playing"));
         await wait(230);
         await tap(find("track-breath-like-quiet-water"));
-        // Wait for the actual media playing event, not a simulated audio state.
-
-        while (!document.body.hasAttribute("data-audible")) await wait(80);
-
-        await wait(980);
-        await tap(find("button-start-stop"));
-        await wait(960);
+        while (!document.body.dataset.trackPlaying) await wait(80);
+        await wait(1000);
         await tap(find("tab-bible"));
         await waitFor("floating-prayer-button");
-        await wait(720);
-        await tap(find("tab-chat"));
-        await wait(740);
-        await tap(find("tab-notes"));
-        await wait(800);
+        await wait(620);
         await moveTimer();
+        await wait(970);
+        await tap(find("button-sound"));
         break;
       }
       case "share": {
@@ -208,11 +212,16 @@ export function play(scene: Scene, signal: AbortSignal) {
         await at(1950);
         await tap(find("button-share-verse"));
         await wait(280);
-        for (const id of ["sunset-ocean", "mountain-mist", "dark-forest"]) {
-          await tap(find("bg-" + id));
+        for (const id of ["sunset-ocean", "mountain-mist", "pink-sky"]) {
+          const background = await waitFor("bg-" + id);
+          if (id === "pink-sky") {
+            background.scrollIntoView({ block: "center", behavior: "smooth" });
+            await wait(780);
+          }
+          await tap(background);
           await waitFor("button-share-image");
           await wait(990);
-          if (id !== "dark-forest") await tap(find("button-change-background"));
+          if (id !== "pink-sky") await tap(find("button-change-background"));
         }
         await tap(find("button-share-image"), () =>
           window.dispatchEvent(new Event("reel:share"))

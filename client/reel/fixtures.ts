@@ -71,6 +71,12 @@ for (const chapter of bible.chapters)
 // Captured SSE text, re-chunked for repeatable playback. No generated copy or
 // network fallbacks: a new script needs a matching recording from the backend.
 export async function apiFetch(path: string, request: RequestInit) {
+  // A replayed result must never debit a viewer's search credits.
+  if (
+    path === "/api/bible/smart-search/use-credit" &&
+    request.method === "POST"
+  )
+    return new Response(null, { status: 204 });
   const { title, content } = JSON.parse(String(request.body));
   if (path === "/api/conversations" && title === "Insight: Philippians 4:6")
     return Response.json({ id: "philippians" });

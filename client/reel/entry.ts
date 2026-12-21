@@ -56,6 +56,14 @@ export function reelEntry(): Plugin {
           ""
         );
       }
+      // Only change the isolated recording copies of these screens.
+      if (id.endsWith("/prayer-timer.tsx?reel")) {
+        // Wait for the recorded Start tap rather than auto-starting on mount.
+        source = source.replace(
+          /\/\/ No active global timer, start fresh intro animation\s*startIntroAnimation\(\);/,
+          ""
+        );
+      }
       const code = source.replace(/from "([^"]+)"/g, (statement, name) =>
         overrides.has(name) ? 'from "/reel/fixtures.ts"' : statement
       );
