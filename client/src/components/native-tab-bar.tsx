@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { usePlatform } from "@/contexts/platform-context";
 import { useAuth } from "@/hooks/use-auth";
@@ -50,7 +50,8 @@ const tabs: TabItem[] = [
 ];
 
 export function NativeTabBar() {
-  const { isNative, platform } = usePlatform();
+  const { isNative, platform, isSimulating } = usePlatform();
+  const barRef = useRef<HTMLElement>(null);
   const { user, isLoading: isAuthLoading } = useAuth();
   const [location, setLocation] = useLocation();
   const [tappedTab, setTappedTab] = useState<string | null>(null);
@@ -100,10 +101,62 @@ export function NativeTabBar() {
   }, [isNative]);
   
   const labels = getLocalizedLabels(translation);
+  const pathOnly = location.split("?")[0];
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar || platform === "android") return;
+
+    // Keep the original screen coordinate while the WebView shrinks and expands.
+    // Changing only the fixed bar's anchors leaves the page and input untouched.
+    let originalHeight = 0;
+    const pin = () => {
+      if (originalHeight) return;
+      originalHeight = window.innerHeight;
+      bar.style.top = `${bar.getBoundingClientRect().top}px`;
+      bar.style.bottom = "auto";
+    };
+    const release = () => {
+      originalHeight = 0;
+      bar.style.top = "";
+      bar.style.bottom = "0px";
+    };
+
+    if (platform === "ios" && !isSimulating) {
+      // Capacitor dispatches these window events before resize and after restore.
+      window.addEventListener("keyboardWillShow", pin);
+      window.addEventListener("keyboardDidHide", release);
+      return () => {
+        window.removeEventListener("keyboardWillShow", pin);
+        window.removeEventListener("keyboardDidHide", release);
+        release();
+      };
+    }
+
+    // Browsers have no keyboardWillShow. Focus precedes the viewport resize.
+    const onFocus = (event: FocusEvent) => {
+      const field = event.target;
+      if (field instanceof HTMLElement &&
+          (field.matches("textarea, input:not([type]), input:is([type=text],[type=search],[type=email],[type=url],[type=tel],[type=password],[type=number])") || field.isContentEditable)) pin();
+    };
+    const onRestore = () => {
+      if (originalHeight && window.innerHeight >= originalHeight) release();
+    };
+    document.addEventListener("focusin", onFocus);
+    document.addEventListener("focusout", onRestore);
+    window.addEventListener("resize", onRestore);
+    window.addEventListener("orientationchange", release);
+    return () => {
+      document.removeEventListener("focusin", onFocus);
+      document.removeEventListener("focusout", onRestore);
+      window.removeEventListener("resize", onRestore);
+      window.removeEventListener("orientationchange", release);
+      release();
+    };
+  }, [isNative, platform, isSimulating, pathOnly]);
   
   if (!isNative) return null;
   
-  const pathOnly = location.split("?")[0];
   if (pathOnly === "/" || pathOnly === "/login" || pathOnly === "/vagabond-bible" || pathOnly.startsWith("/ambassador")) return null;
   
   const getActiveTabId = (): string => {
@@ -149,6 +202,7 @@ export function NativeTabBar() {
   
   return (
     <nav 
+      ref={barRef}
       className="fixed left-0 right-0 z-[150]"
       style={{ 
         bottom: 0,
