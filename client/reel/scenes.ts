@@ -6,9 +6,12 @@ export const scenes = [
   { id: "share", title: "Verse Sharing" },
 ] as const;
 export type Scene = (typeof scenes)[number]["id"];
-export const duration = 10000;
+export const duration = (index: number) =>
+  [11400, 15700, 10000, 16500, 12700][index];
 export const params = new URLSearchParams(location.search);
 export const initial = Math.max(
   0,
-  scenes.findIndex((s) => s.id === params.get("scene"))
+  scenes.findIndex(
+    (s) => s.id === (params.get("screen") ?? params.get("scene"))
+  )
 );

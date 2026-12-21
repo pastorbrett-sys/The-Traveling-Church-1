@@ -6,6 +6,8 @@ import path from "node:path";
 // Normal app imports and the app's router never load the demo.
 export function reelEntry(): Plugin {
   const overrides = new Set([
+    "@/components/navigation",
+    "@/lib/native-spacing",
     "@/hooks/use-auth",
     "@/lib/queryClient",
     "@/lib/smart-search",
@@ -42,6 +44,18 @@ export function reelEntry(): Plugin {
     },
     transform(source, id) {
       if (!id.endsWith(".tsx?reel")) return;
+      // Expose the real private welcome component without loading the account page.
+      if (id.endsWith("/pastor-chat.tsx?reel")) {
+        const end = source.indexOf("WelcomeMessage.displayName");
+        if (end < 0) throw Error("Pastor Chat welcome component moved");
+        source = source.slice(0, end) + "export {WelcomeMessage};";
+      }
+      if (id.endsWith("/floating-prayer-button.tsx?reel")) {
+        source = source.replace(
+          /\(e.target as HTMLElement\)\.(set|release)PointerCapture\(e.pointerId\);/g,
+          ""
+        );
+      }
       const code = source.replace(/from "([^"]+)"/g, (statement, name) =>
         overrides.has(name) ? 'from "/reel/fixtures.ts"' : statement
       );

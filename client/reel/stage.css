@@ -50,19 +50,6 @@ body {
   margin-bottom: 20px;
   animation: arrive 0.34s ease both;
 }
-.pastor {
-  display: flex;
-  gap: 11px;
-  align-items: center;
-  font: 600 18px Georgia;
-  color: #40362a;
-}
-.pastor img {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid #c69d52;
-}
 .demo-input {
   padding: 12px 16px 16px;
   background: white;
@@ -132,34 +119,91 @@ body {
 }
 .share-destinations {
   position: fixed;
-  inset: auto 8px 8px;
+  inset: auto 8px 34px;
   background: #fffefa;
   box-shadow: 0 0 0 150vh #150d0344;
   padding: 24px;
   border-radius: 24px;
   z-index: 400;
-  transform: translateY(120%);
-  opacity: 0;
-  transition: opacity 0.3s, transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.preview-share .share-destinations {
-  transform: none;
-  opacity: 1;
 }
 .share-destinations > div {
   display: flex;
-  justify-content: space-between;
-  margin-top: 18px;
-}
-.share-destinations span {
-  font-size: 11px;
-  display: grid;
-  justify-items: center;
-  gap: 7px;
+  margin-top: 16px;
 }
 .share-destinations svg {
   box-sizing: content-box;
   background: #f2eee5;
   padding: 12px;
   border-radius: 15px;
+}
+/* Recording coordinates are iPhone points, independent of the host's insets. */
+:root {
+  --sat: 62px;
+  --sab: 34px;
+  --safe-area-top: 62px;
+  --safe-area-bottom: 34px;
+}
+.app-frame {
+  padding-bottom: 98px;
+}
+.app-frame header {
+  padding-top: 74px;
+}
+.app-frame main > .h-screen {
+  height: 100%;
+}
+[data-testid="native-tab-bar"] {
+  padding-bottom: 34px !important;
+}
+[data-testid="prayer-timer-screen"] {
+  padding-top: 62px !important;
+  padding-bottom: 134px !important;
+}
+body > .fixed:has([data-testid="button-close-insight"]) {
+  padding-top: 62px;
+}
+.fixed:has(> [class*="border-b"] [data-testid="button-share-cancel"]) {
+  padding-bottom: 34px !important;
+}
+.exchange > div + div {
+  margin-top: 18px;
+}
+.conversation,
+.fixed:has([data-testid="button-close-insight"]) .overflow-y-auto {
+  scroll-behavior: smooth;
+}
+.share-destinations {
+  animation: arrive 0.35s ease;
+  pointer-events: auto;
+}
+.share-destinations > div {
+  justify-content: flex-start;
+  gap: 22px;
+}
+.share-destinations button,
+.share-destinations a {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.enable-sound {
+  position: fixed;
+  inset: auto 0 115px;
+  margin: auto;
+  width: max-content;
+  border-radius: 30px;
+  background: white;
+  color: #362601;
+  padding: 10px 18px;
+  z-index: 900;
+  pointer-events: auto;
+}
+[data-testid="floating-prayer-button"] {
+  animation: arrive 0.22s ease;
+}
+/* Fit the entire recorded question in the 402-point search row. */
+[data-testid="input-bible-search"] {
+  font-size: 12.5px;
+  letter-spacing: -0.02em;
 }

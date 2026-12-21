@@ -11,13 +11,15 @@ import logo from "@assets/sea-scroll-logo-black.svg";
 import { duration, initial, params, scenes } from "./scenes";
 import "./player.css";
 
-const clean = params.has("clean");
+const clean = params.has("clean") || params.has("screen");
 function Player() {
   const frame = useRef<HTMLIFrameElement>(null);
   const holder = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(initial);
   const [take, setTake] = useState(0);
-  const [single, setSingle] = useState(params.has("scene"));
+  const [single, setSingle] = useState(
+    params.has("scene") || params.has("screen")
+  );
   const singleRef = useRef(single);
   singleRef.current = single;
   const [fade, setFade] = useState(true);
@@ -38,10 +40,10 @@ function Player() {
     const holderEl = holder.current!;
     const measure = () => {
       const scale = clean
-        ? Math.min(holderEl.clientWidth / 390, holderEl.clientHeight / 844)
+        ? Math.min(holderEl.clientWidth / 402, holderEl.clientHeight / 874)
         : Math.min(
-            holderEl.clientWidth / 410,
-            holderEl.clientHeight / 864,
+            holderEl.clientWidth / 402,
+            holderEl.clientHeight / 874,
             1.16
           );
       holderEl.style.setProperty("--scale", String(scale));
@@ -53,17 +55,32 @@ function Player() {
       if (
         event.origin !== location.origin ||
         event.source !== frame.current?.contentWindow ||
-        event.data?.type !== "reel:ready"
+        !["reel:ready", "reel:music"].includes(event.data?.type)
       )
         return;
+      if (event.data.type === "reel:music") {
+        clearTimeout(timer.current);
+        const prayerIndex = scenes.findIndex((scene) => scene.id === "prayer");
+        timer.current = window.setTimeout(
+          () =>
+            cue(
+              singleRef.current
+                ? prayerIndex
+                : (prayerIndex + 1) % scenes.length
+            ),
+          13100
+        );
+        return;
+      }
       const index = event.data.index;
       setCurrent(index);
       setTake((n) => n + 1);
       setFade(false);
       clearTimeout(timer.current);
+      if (scenes[index].id === "prayer" && clean) return;
       timer.current = window.setTimeout(
         () => cue(singleRef.current ? index : (index + 1) % scenes.length),
-        duration - 190
+        duration(index) - 190
       );
     };
     window.addEventListener("message", ready);
@@ -104,7 +121,7 @@ function Player() {
                     <Play size={16} fill="currentColor" />
                     <i
                       key={take}
-                      style={{ animationDuration: `${duration}ms` }}
+                      style={{ animationDuration: `${duration(index)}ms` }}
                     />
                   </>
                 )}
@@ -121,7 +138,7 @@ function Player() {
               Replay
             </button>
             <a
-              href={`./?clean&scene=${scenes[current].id}`}
+              href={`./?screen=${scenes[current].id}`}
               target="_blank"
               rel="noopener"
             >
@@ -136,6 +153,7 @@ function Player() {
           <iframe
             title={scenes[current].title}
             ref={frame}
+            allow="autoplay"
             style={{ opacity: fade ? 0 : 1 }}
             tabIndex={-1}
           />

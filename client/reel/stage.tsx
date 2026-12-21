@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Copy, Download, Mail, MessageCircle } from "lucide-react";
+import { Router, useLocation } from "wouter";
+import { memoryLocation } from "wouter/memory-location";
+import Notes from "@/pages/notes.tsx?reel";
+import { FloatingPrayerButton } from "@/components/floating-prayer-button.tsx?reel";
+import { ReelSound } from "./sound";
+import { Share } from "./Share";
 import BibleReader from "@/components/bible-reader.tsx?reel";
 import PrayerTimer from "@/pages/prayer-timer.tsx?reel";
 import { NativeTabBar } from "@/components/native-tab-bar.tsx?reel";
@@ -13,60 +18,71 @@ import { play } from "./choreography";
 import "@/index.css";
 import "./stage.css";
 
-const destinations = [
-  [MessageCircle, "Messages"],
-  [Mail, "Mail"],
-  [Copy, "Copy"],
-  [Download, "Save"],
-] as const;
 function Screen({ scene }: { scene: Scene }) {
+  const [routing] = useState(() =>
+    memoryLocation({
+      path:
+        scene === "prayer"
+          ? "/prayer-timer"
+          : `/pastor-chat?tab=${scene === "chat" ? "chat" : "bible"}`,
+    })
+  );
+  return (
+    <Router hook={routing.hook}>
+      <Content scene={scene} />
+    </Router>
+  );
+}
+function Content({ scene }: { scene: Scene }) {
+  const [path] = useLocation();
   const prayer = scene === "prayer";
-  document.body.dataset.tab = scene === "chat" ? "chat" : "bible";
-  document.body.dataset.demoPath = prayer ? "/prayer-timer" : "/pastor-chat";
+  const timer = path === "/prayer-timer";
+  const notes = path === "/notes";
+  const chat = path.endsWith("tab=chat");
+  document.body.dataset.tab = chat ? "chat" : "bible";
+  document.body.dataset.demoPath = path.split("?")[0];
   useEffect(() => {
     const controller = new AbortController();
-    document.body.classList.remove("preview-share");
+    delete document.body.dataset.error;
     delete document.body.dataset.played;
     play(scene, controller.signal);
     return () => controller.abort();
   }, [scene]);
   return (
     <>
-      {prayer ? (
-        <PrayerTimer />
-      ) : (
-        <div className="app-frame">
+      {prayer && (
+        <div hidden={!timer}>
+          <PrayerTimer />
+        </div>
+      )}
+      {!timer && (
+        <div className="app-frame" key={path}>
           <header>
             <img src={logo} alt="Sea Scroll" />
           </header>
           <main>
-            {scene === "chat" ? (
+            {notes ? (
+              <Notes />
+            ) : chat ? (
               <Chat />
             ) : (
               <BibleReader
                 translation="KJV"
                 onTranslationChange={() => {}}
-                initialBookId={scene === "search" ? undefined : 19}
-                initialChapter={23}
+                initialBookId={
+                  scene === "insight" ? 50 : scene === "share" ? 46 : undefined
+                }
+                initialChapter={
+                  scene === "insight" ? 4 : scene === "share" ? 13 : undefined
+                }
               />
             )}
           </main>
         </div>
       )}
-      <NativeTabBar />
-      {scene === "share" && (
-        <div className="share-destinations">
-          <strong>Share Psalm 23:2</strong>
-          <div>
-            {destinations.map(([Icon, label]) => (
-              <span key={label}>
-                <Icon />
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      <NativeTabBar key={"nav-" + path} />
+      {prayer && <FloatingPrayerButton />}
+      {scene === "share" && <Share />}
       <div id="touch" aria-hidden="true">
         <span />
         <svg viewBox="0 0 48 56" width="43" height="50">
@@ -100,7 +116,7 @@ function Stage() {
     window.addEventListener("message", receive);
     const timer =
       window === parent
-        ? setInterval(() => start(initial), duration)
+        ? setInterval(() => start(initial), duration(initial))
         : undefined;
     return () => {
       window.removeEventListener("message", receive);
@@ -116,7 +132,13 @@ function Stage() {
   }, [clip]);
   return (
     <QueryClientProvider client={client}>
-      <Screen scene={scenes[clip.index].id} key={clip.take} />
+      {scenes[clip.index].id === "prayer" ? (
+        <ReelSound key={clip.take}>
+          <Screen scene="prayer" />
+        </ReelSound>
+      ) : (
+        <Screen scene={scenes[clip.index].id} key={clip.take} />
+      )}
     </QueryClientProvider>
   );
 }
@@ -124,7 +146,10 @@ function Stage() {
 document.addEventListener(
   "click",
   (event) => {
-    if (event.isTrusted) {
+    if (
+      event.isTrusted &&
+      !(event.target as Element).closest("[data-action]")
+    ) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }

@@ -119,26 +119,18 @@ a {
   min-height: 0;
 }
 .phone {
-  width: 410px;
-  height: 864px;
+  width: 402px;
+  height: 874px;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%) scale(var(--scale, 0));
-  padding: 10px;
-  border-radius: 48px;
-  background: #181816;
-  box-shadow: inset 0 0 0 2px #666358, inset 0 0 0 5px #080808,
-    0 30px 70px -22px #39281059, 0 8px 14px -7px #52402a4d;
 }
 iframe {
-  background: #f9f7f5;
   display: block;
-  border: none;
-  border-radius: 39px;
-  width: 390px;
-  height: 844px;
-  pointer-events: none;
+  border: 0;
+  width: 402px;
+  height: 874px;
   transition: opacity 0.18s ease;
 }
 @media (max-width: 760px) and (orientation: portrait) {
@@ -217,13 +209,6 @@ iframe {
   max-width: none;
   overflow: hidden;
 }
-.clean .phone {
-  width: 390px;
-  height: 844px;
-  padding: 0;
-  border-radius: 0;
-  box-shadow: none;
-}
-.clean iframe {
-  border-radius: 0;
+body:has(.clean) {
+  overflow: hidden;
 }

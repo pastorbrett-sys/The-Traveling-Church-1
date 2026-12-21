@@ -1,0 +1,83 @@
+{
+  "starter": {
+    "prompt": "I'm struggling with something",
+    "text": "I’m sorry you’re carrying something difficult. You don’t have to sort it out alone. If you feel comfortable, tell me a little about what’s been going on—I’ll listen without judgment."
+  },
+  "answer": {
+    "prompt": "My kid is struggling in school",
+    "text": "That’s hard to watch as a parent, and it doesn’t mean you’ve failed—or that your child can’t find their footing. You’re already showing care by noticing and reaching out.\n\nWhat seems hardest for your child right now: a particular subject, motivation, anxiety, friendships, or something else? It may help to ask them gently, “What feels hardest about school lately?” and listen before jumping to solutions. You can also check in with their teacher or school counselor to understand what they’re seeing and agree on one small next step.\n\n“Bear one another’s burdens” (Galatians 6:2). You and your child don’t have to carry this alone."
+  },
+  "insight": {
+    "prompt": "Please explain this Bible verse in plain, accessible language. Begin with the historical context, then explain the cultural background and practical application for today. Keep it concise but insightful.\n\nVerse: \"Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.\"\nReference: Philippians 4:6 (KJV)",
+    "text": "**Historical context:** Paul wrote Philippians while imprisoned, likely in Rome. The church in Philippi was facing pressures and hardship, yet Paul urged them to live with joy and confidence in God.\n\n**Cultural background:** In the KJV, “be careful” means *don’t be anxious*—not “be careless.” “Supplication” means a sincere, specific plea. Paul wasn’t saying believers should ignore real problems; he was inviting them to bring those concerns to God.\n\n**Practical application today:** When worry rises, name what is troubling you and ask God for help. Include gratitude—not because everything is easy, but because remembering God’s goodness can steady you as you face what’s hard. This verse offers a practice of trust, not a promise that every problem will disappear."
+  },
+  "follow": {
+    "prompt": "How does this apply to me?",
+    "text": "It applies by inviting you to bring whatever is weighing on you—work, family, health, decisions, or something you can’t yet put into words—to God honestly and specifically. You don’t have to wait until you feel calm or have the “right” words.\n\nYou might pause and pray: “God, I’m worried about ____. Please help me with ____. Thank you for ____.” Then take the next practical step you can, and let prayer help you carry what you can’t control. This verse isn’t saying you should never feel anxious; it reminds you that you don’t have to face anxiety alone."
+  },
+  "search": [
+    {
+      "query": "What does the Bible say about anxiety?",
+      "quick": true,
+      "results": [
+        {
+          "type": "verse",
+          "bookId": 50,
+          "chapter": 4,
+          "verse": 6,
+          "reference": "Philippians 4:6–7",
+          "preview": "WEB · In nothing be anxious, but in everything, by prayer and petition with thanksgiving, let your requests be made known to God. And the peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus."
+        },
+        {
+          "type": "verse",
+          "bookId": 40,
+          "chapter": 6,
+          "verse": 34,
+          "reference": "Matthew 6:34",
+          "preview": "WEB · Therefore don't be anxious for tomorrow, for tomorrow will be anxious for itself. Each day's own evil is sufficient."
+        }
+      ]
+    },
+    {
+      "query": "What does the Bible say about anxiety?",
+      "interpretation": "Biblical guidance and comfort for anxiety.",
+      "results": [
+        {
+          "type": "question",
+          "question": "What does the Bible say about anxiety?",
+          "briefAnswer": "The Bible encourages bringing worries to God in prayer, trusting his care, and seeking support from others. These invitations offer comfort, not grounds for shaming those who experience anxiety or need professional care.",
+          "suggestedPrompt": "Pastor John, how can I apply biblical teaching about anxiety while seeking practical support?"
+        },
+        {
+          "type": "topic",
+          "title": "Anxiety and God's care",
+          "description": "Passages encouraging prayer, trust, and confidence in God's care.",
+          "verses": [
+            {
+              "reference": "Philippians 4:6–7",
+              "bookId": 50,
+              "chapter": 4,
+              "verse": 6,
+              "preview": "Bring your requests to God in prayer; his peace guards your heart."
+            },
+            {
+              "reference": "1 Peter 5:7",
+              "bookId": 60,
+              "chapter": 5,
+              "verse": 7,
+              "preview": "Cast your cares on God, because he cares for you."
+            },
+            {
+              "reference": "Matthew 6:34",
+              "bookId": 40,
+              "chapter": 6,
+              "verse": 34,
+              "preview": "Do not worry about tomorrow; each day has its own troubles."
+            }
+          ]
+        }
+      ],
+      "done": true
+    }
+  ]
+}
